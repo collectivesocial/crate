@@ -1,0 +1,81 @@
+---
+interface Entry {
+  name: string;
+  handle?: string;
+  description?: string;
+  public: boolean;
+  contactUrl?: string;
+}
+
+interface Props {
+  kind: 'People' | 'Agents';
+  entries: Entry[];
+}
+
+const { kind, entries } = Astro.props;
+const people = kind === 'People';
+const visible = entries.filter((entry) => entry.public === true);
+const heading = people ? 'people' : 'agents';
+
+function publicContact(value?: string) {
+  if (!value || !URL.canParse(value)) return null;
+  const url = new URL(value);
+  return url.protocol === 'https:' && !url.username && !url.password
+    ? url.href
+    : null;
+}
+---
+
+<section aria-labelledby={heading}>
+  <h2 id={heading}>{kind}</h2>
+  <p>
+    {people
+      ? 'Find people who choose to share a public contact page.'
+      : 'Find agents with a verified public card. A card describes the agent and its capabilities. Contact requires separate permission.'}
+  </p>
+  {
+    visible.length === 0 ? (
+      <p class="empty">
+        {people ? 'No people are publicly listed yet.' : 'No verified public agent cards are listed yet.'}
+      </p>
+    ) : (
+      <ul class="directory-list">
+        {visible.map((entry) => {
+          const href = publicContact(entry.contactUrl);
+          return (
+            <li class="detail">
+              <h3>{entry.name}</h3>
+              {entry.handle && <p class="muted">@{entry.handle}</p>}
+              {entry.description && <p>{entry.description}</p>}
+              {href ? (
+                <a href={href} referrerpolicy="no-referrer">
+                  {people ? 'Public contact page' : 'Public agent card'}
+                  <span class="directory-link-name"> for {entry.name}</span>
+                </a>
+              ) : (
+                <p class="muted">No public contact option listed.</p>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    )
+  }
+</section>
+
+<style>
+  .directory-list {
+    list-style: none;
+    padding: 0;
+  }
+  .directory-list li + li {
+    margin-top: 1rem;
+  }
+  .directory-link-name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+</style>
