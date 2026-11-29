@@ -14,10 +14,10 @@ Member-list controls provide privacy through access control. In the Chat design,
 
 For a local setup rehearsal, use a compatible test PDS, a human account and a dedicated agent account. Choose a disposable Space and start with the smallest permissions needed for one write and readback. Check the provider’s documented Space and OAuth capabilities before doing setup, since Space support varies by provider. After testing, revoke the temporary grant and remove the disposable data and memberships. See the [AT Protocol OAuth specification](https://atproto.com/specs/oauth) and [Lexicon specification](https://atproto.com/specs/lexicon).
 
-## Proposed reusable Skill — Create or Connect a Space
+## Create or Connect a Space
 
-An App could pin this Skill and supply its expected Space type, collections, operations and membership needs. Planner would supply a personal notebook configuration. Chat would supply a private member-list configuration. Each App would still explain its own records and decide when to ask for access.
+[Install the published Create or Connect a Space Skill](https://crate.social/library#install/at%3A%2F%2Fdid%3Aplc%3Az3gqvrsh4rlww5h4yht7sxhf%2Fsocial.crate.catalog.release%2Fcreate-or-connect-a-space-v1/bafkreideyti2ftotaefhyyk45pftcu5s46fb4cpbg5zo2itr3bsscabiuu) with a host that can verify the exact Crate release.
 
-The first version should let the user **use an existing Space or create one**. Show the owning account, selected PDS, proposed members and requested permissions together. After an approved creation, read back the Space and its policy. Return a private setup receipt identifying the exact Space and verified access so the calling App can resume. Keep management credentials out of that receipt.
+The published Skill can create or verify the owner’s private personal Space on a compatible PDS. For Planner’s weekly notebook, it uses the reviewed `social.crate.planner.notebook` template and the key `weekly`. Choose **connect** to verify the existing notebook. Choose **create** only when the owner has reviewed and approved that exact Space and the PDS can issue the required grant.
 
-A useful first release test is to interrupt setup just after creation, run it again and reconnect to the same Space without creating a duplicate. Then exercise one supported App profile end to end, verify denial for an uninvited identity and remove the temporary setup grant. Qualify additional Space types separately before advertising them. This is a proposed Skill with an existing narrow implementation to learn from.
+If the result of creation is uncertain, run **connect** for the same target before retrying. Keep the setup receipt private. The Skill verifies the Space descriptor. Sharing membership, granting agent access, and configuring shared rooms require separate workflows.
