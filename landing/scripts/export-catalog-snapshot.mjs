@@ -766,7 +766,7 @@ function createPublishedCatalog({
 // ../../../Users/brittany/.paseo/plugin-data/workbench/coordinators/crate-social-design/catalog/export-pages-snapshot.mjs
 var did = 'did:plc:z3gqvrsh4rlww5h4yht7sxhf';
 var pds = 'https://pds.crate.social';
-var approvedListings = ['3n3gaq2dmdxlt', '3n3gg24kxdt3c'].map(
+var approvedListings = ['3n3gaq2dmdxlt', '3n3gg24kxdt3c', '3n3gqx2qampmi'].map(
   (key) => 'at://' + did + '/social.crate.catalog.skill/' + key
 );
 var catalog = createPublishedCatalog({
