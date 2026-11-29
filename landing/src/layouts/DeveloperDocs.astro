@@ -1,0 +1,122 @@
+---
+import CatalogHeader from '../components/CatalogHeader.astro';
+import '../styles/catalog-library.css';
+
+const { frontmatter } = Astro.props;
+const topics = [
+  ['/docs/', 'Getting started'],
+  ['/docs/skills/', 'Skills'],
+  ['/docs/apps/', 'Apps'],
+  ['/docs/spaces/', 'Spaces and access'],
+  ['/docs/catalog/', 'Catalog records and release pins'],
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{frontmatter.title} · Crate</title>
+    <link rel="icon" type="image/svg+xml" href="/crate-social.svg" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to documentation</a>
+    <CatalogHeader />
+    <div class="shell docs-layout">
+      <aside>
+        <nav class="topics" aria-label="Documentation topics">
+          {topics.map(([href, label]) => (
+            <a href={href} aria-current={Astro.url.pathname === href ? 'page' : undefined}>{label}</a>
+          ))}
+        </nav>
+      </aside>
+      <main id="main" tabindex="-1">
+        <article class="guide">
+          <h1>{frontmatter.title}</h1>
+          <slot />
+        </article>
+      </main>
+    </div>
+  </body>
+</html>
+
+<style>
+  .docs-layout {
+    display: grid;
+    grid-template-columns: 13rem minmax(0, 1fr);
+    gap: clamp(1rem, 4vw, 4rem);
+    align-items: start;
+  }
+  aside {
+    position: sticky;
+    top: 1rem;
+    padding-block: 2rem;
+  }
+  .topics {
+    display: grid;
+    gap: 0.3rem;
+  }
+  .topics a {
+    display: block;
+    padding: 0.35rem 0.5rem;
+  }
+  .topics a[aria-current] {
+    background: var(--art);
+    border-radius: 8px;
+  }
+  .skip-link {
+    position: absolute;
+    z-index: 1;
+    background: var(--paper);
+    padding: 0.5rem;
+  }
+  .skip-link:not(:focus) {
+    clip-path: inset(50%);
+  }
+  @media (max-width: 760px) {
+    .docs-layout {
+      display: block;
+    }
+    aside {
+      position: static;
+      padding-block: 1rem;
+    }
+    .topics {
+      display: flex;
+      gap: 0.25rem;
+    }
+  }
+  .guide {
+    max-width: 72ch;
+    margin-inline: auto;
+    padding-bottom: 4rem;
+    overflow-wrap: anywhere;
+  }
+  .guide :global(pre) {
+    overflow-x: auto;
+    padding: 1rem;
+    border-radius: 10px;
+  }
+  .guide :global(h2) {
+    margin-top: 2.5rem;
+  }
+  .guide :global(table) {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+  }
+  .guide :global(th),
+  .guide :global(td) {
+    text-align: start;
+    vertical-align: top;
+    border-bottom: 1px solid var(--edge);
+    padding: 0.5rem;
+  }
+  .guide :global(th:first-child) {
+    width: 34%;
+  }
+  .guide :global(li + li) {
+    margin-top: 0.45rem;
+  }
+</style>
