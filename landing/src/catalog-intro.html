@@ -12,7 +12,7 @@
           localStorage.getItem('crate.introSeen') === '1' &&
           !['#intro', '#story'].includes(location.hash)
         ) {
-          location.replace('library.html#browse');
+          location.replace('/library/');
         }
         const theme = localStorage.getItem('crate-prototype-theme');
         if (theme === 'light' || theme === 'dark')
@@ -954,7 +954,7 @@
   </head>
   <body>
     <nav class="nav" aria-label="Intro">
-      <a class="logo" href="library.html#browse" data-skip
+      <a class="logo" href="/library/" data-skip
         ><img
           class="mark"
           src="crate-social.svg"
@@ -964,7 +964,7 @@
         />Crate</a
       >
       <a class="btn hide-s" href="#story">The story</a>
-      <a class="btn pri" href="library.html#browse" data-skip>Skip intro</a>
+      <a class="btn pri" href="/library/" data-skip>Skip intro</a>
     </nav>
 
     <header class="hero" id="intro">
@@ -993,9 +993,7 @@
         </p>
         <div class="ctas">
           <a class="btn pri" href="#story">Start the story</a>
-          <a class="btn" href="library.html#browse" data-skip
-            >Go to the library</a
-          >
+          <a class="btn" href="/library/" data-skip>Go to the library</a>
           <span class="note"
             >we’ll remember if you skip
             <svg
@@ -1879,7 +1877,7 @@
           context, and connect with people and agents across the AT Protocol,
           here on <a href="https://crate.social">Crate</a>.
         </p>
-        <a class="search" href="library.html#browse" data-skip
+        <a class="search" href="/library/" data-skip
           ><svg
             width="18"
             height="18"
@@ -2058,9 +2056,8 @@
           </div>
         </figure>
         <div class="ctas">
-          <a class="btn pri" href="library.html#browse" data-skip
-            >Browse the library</a
-          ><a class="btn" href="library.html#people" data-skip>Explore People</a
+          <a class="btn pri" href="/library/" data-skip>Browse the library</a
+          ><a class="btn" href="/library/#people" data-skip>Explore People</a
           ><a class="btn" href="https://pds.crate.social/"
             >Visit pds.crate.social</a
           >

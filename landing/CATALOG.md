@@ -1,6 +1,6 @@
 # Verified Pages catalog
 
-The existing GitHub Pages workflow builds the static Astro landing site. The intro and handle proof use the existing files. Both `/library/` and `/library.html` render the same catalog, so links from the intro continue to work. The catalog reads a static, same-origin snapshot. It requires no database, runtime Worker, or new paid infrastructure.
+The existing GitHub Pages workflow builds the static Astro landing site. The intro and handle proof use the existing files. The Astro catalog lives at `/library/`. The legacy `/library.html` redirects there and preserves listing and install fragments. Astro bundles the catalog styles and serves its JavaScript under a fingerprinted URL. The catalog reads a static, same-origin snapshot. It requires no database, runtime Worker, or new paid infrastructure.
 
 The catalog currently contains **Publish a Skill** and **Publish an App**. Both are Skills, so the Apps section is empty. The exported listings, publisher DID and recommendations came from a signed repository read, with catalog schemas resolved from the public Lexicon namespace. Both release pins were verified against their signed listings. The browser copies the original release URI and CID without modification. Default Crate artwork is used for these listings.
 

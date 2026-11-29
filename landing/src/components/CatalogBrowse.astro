@@ -1,0 +1,40 @@
+    <template id="browse">
+      <h1>A public library of apps and skills</h1>
+      <form id="catalog-search" class="stack">
+        <label for="query">Search apps and skills</label>
+        <div class="search">
+          <input
+            id="query"
+            name="q"
+            type="search"
+            placeholder="Search by name, capability, or publisher"
+          />
+          <button class="primary">Search</button>
+        </div>
+        <div class="filters">
+          <label
+            >Type
+            <select name="kind">
+              <option value="">All</option>
+              <option value="app">Apps</option>
+              <option value="skill">Skills</option>
+            </select>
+          </label>
+          <label
+            >Category
+            <select name="category">
+              <option value="">All categories</option>
+            </select></label
+          >
+          <label
+            >Sort
+            <select name="sort">
+              <option value="">Relevance</option>
+              <option value="newest">Newest</option>
+            </select>
+          </label>
+          <a href="/library/">Clear search and filters</a>
+        </div>
+      </form>
+      <div id="results"></div>
+    </template>
