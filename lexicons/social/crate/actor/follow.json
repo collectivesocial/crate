@@ -1,0 +1,26 @@
+{
+  "lexicon": 1,
+  "id": "social.crate.actor.follow",
+  "description": "Proposed Crate-native follow record.",
+  "defs": {
+    "main": {
+      "type": "record",
+      "key": "tid",
+      "record": {
+        "type": "object",
+        "required": ["subject", "createdAt"],
+        "properties": {
+          "subject": {
+            "type": "string",
+            "format": "did",
+            "description": "The AT Protocol account being followed on Crate."
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "datetime"
+          }
+        }
+      }
+    }
+  }
+}

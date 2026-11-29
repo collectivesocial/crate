@@ -2,7 +2,11 @@ const themeButton = document.getElementById('theme');
 
 function applyTheme(value) {
   document.documentElement.dataset.theme = value;
-  themeButton.textContent = value === 'dark' ? 'Light mode' : 'Dark mode';
+  const label =
+    value === 'dark' ? 'Switch to light mode' : 'Switch to dark mode';
+  themeButton.setAttribute('aria-label', label);
+  themeButton.title = label;
+  themeButton.hidden = false;
 }
 try {
   applyTheme(

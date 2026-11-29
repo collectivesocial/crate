@@ -1,8 +1,10 @@
-import {
-  BrowserOAuthClient,
-  buildLoopbackClientId,
-} from '@atproto/oauth-client-browser';
 import { isValidHandle } from '@atproto/syntax';
+import {
+  getOAuthClient,
+  getSession,
+  onSessionChange,
+  signOutSession,
+} from './oauth-session.js';
 import metadata from '../oauth-client-metadata.json';
 
 const form = document.getElementById('sign-in');
@@ -18,28 +20,18 @@ let session;
 function showSession(nextSession, message) {
   session = nextSession;
   accountDid.textContent = session?.sub ?? '';
+  const profile = document.getElementById('my-profile');
+  profile.href = session
+    ? '/profile/?did=' + encodeURIComponent(session.sub)
+    : '/profile/';
   account.hidden = !session;
   form.hidden = Boolean(session);
   status.textContent = message;
 }
 
 async function initialize() {
-  const callbackUrl = new URL('/account/', location.origin);
   try {
-    const options = {
-      responseMode: 'fragment',
-      handleResolver: 'https://bsky.social',
-      onSessionDeleted(sub) {
-        if (sub === session?.sub) showSession(null, 'Signed out.');
-      },
-    };
-    client =
-      location.origin === new URL(metadata.client_id).origin
-        ? new BrowserOAuthClient({ ...options, clientMetadata: metadata })
-        : await BrowserOAuthClient.load({
-            ...options,
-            clientId: buildLoopbackClientId(callbackUrl),
-          });
+    client = await getOAuthClient();
   } catch {
     status.textContent =
       'Sign-in is unavailable here. Use crate.social or a supported loopback preview.';
@@ -47,13 +39,10 @@ async function initialize() {
   }
 
   try {
-    const params = client.readCallbackParams();
-    const result = params
-      ? await client.initCallback(params, callbackUrl.href)
-      : await client.initRestore(true);
+    const restored = await getSession();
     showSession(
-      result?.session,
-      result?.session ? 'Signed in.' : 'Sign in with AT Protocol.'
+      restored,
+      restored ? 'Signed in.' : 'Sign in with AT Protocol.'
     );
   } catch {
     showSession(null, 'Sign-in could not be completed. Please try again.');
@@ -88,7 +77,7 @@ signOut.addEventListener('click', async () => {
   if (!session) return;
   signOut.disabled = true;
   try {
-    await client.revoke(session.sub);
+    await signOutSession(session);
     showSession(null, 'Signed out.');
   } catch {
     showSession(
@@ -99,6 +88,10 @@ signOut.addEventListener('click', async () => {
     signOut.disabled = false;
     handle.focus();
   }
+});
+
+onSessionChange((updated) => {
+  if (!updated && session) showSession(null, 'Signed out.');
 });
 
 void initialize();

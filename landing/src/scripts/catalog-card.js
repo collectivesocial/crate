@@ -25,7 +25,7 @@ export function artwork() {
 const crateDid = 'did:plc:z3gqvrsh4rlww5h4yht7sxhf';
 const publisherProfiles = new Map();
 
-function publisherProfile(did) {
+export function publisherProfile(did) {
   if (did === crateDid)
     return Promise.resolve({
       handle: 'crate.social',
@@ -83,7 +83,11 @@ export function publisherAttribution(did) {
   const identity = element('div', '', 'publisher-identity');
   const name = element('strong');
   name.hidden = true;
-  const handle = element('span', 'Publisher profile unavailable', 'muted');
+  const handle = link(
+    'View publisher profile',
+    '/profile/?did=' + encodeURIComponent(did)
+  );
+  handle.className = 'muted';
   identity.append(name, handle);
   line.append(avatar, identity);
   void publisherProfile(did).then((profile) => {
