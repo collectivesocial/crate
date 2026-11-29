@@ -2,20 +2,22 @@
 
 The existing GitHub Pages workflow builds the static Astro landing site. The intro and handle proof use the existing files. Both `/library/` and `/library.html` render the same catalog, so links from the intro continue to work. The catalog reads a static, same-origin snapshot. It requires no database, runtime Worker, or new paid infrastructure.
 
-The first candidate contains only **Publish a Skill**. The Apps section is empty. The exported listing, publisher DID and recommendation came from a signed repository read, with catalog schemas resolved from the public Lexicon namespace. The release pin was verified against the signed listing. The browser copies the original release URI and CID without modification. Default Crate artwork is used for this listing.
+The catalog currently contains **Publish a Skill** and **Publish an App**. Both are Skills, so the Apps section is empty. The exported listings, publisher DID and recommendations came from a signed repository read, with catalog schemas resolved from the public Lexicon namespace. Both release pins were verified against their signed listings. The browser copies the original release URI and CID without modification. Default Crate artwork is used for these listings.
 
 ## Refresh
 
-Run the read-only exporter in the catalog implementation workspace and stage its output as `landing/public/catalog-snapshot.json` in this repository. Use a temporary file so an unsuccessful verifier read leaves the current snapshot alone.
+The Pages workflow refreshes the verified snapshot hourly and on landing deployments. It verifies public sources before replacing the snapshot in the deployment artifact. A failed refresh leaves the previous deployment in place. The committed snapshot supports an offline build. The workflow replaces it with freshly verified data before upload.
+
+To rehearse the deployment build locally:
 
 ```sh
-snapshot=$(mktemp)
-node /path/to/crate-social-design/catalog/export-pages-snapshot.mjs >"$snapshot" &&
-  cp "$snapshot" landing/public/catalog-snapshot.json
 npm ci --prefix landing
 npm run build --prefix landing
+snapshot=$(mktemp)
+node landing/scripts/export-catalog-snapshot.mjs >"$snapshot" &&
+  cp "$snapshot" landing/dist/catalog-snapshot.json
 ```
 
-The exporter only projects explicitly approved listing URIs. Refresh at release time and before the snapshot's 24-hour expiry. A fresh snapshot drops a withdrawn listing and removes a withdrawn or invalid recommendation, including on direct listing URLs. Between refreshes the static site may retain the last verified view for up to 24 hours. After expiry, the browser withholds listings and copy actions and shows a status message. The intro remains available. A link already copied still needs live verification by the installer. Browser freshness uses the visitor's clock.
+The bundle reuses the Crate catalog's read-only verifier and projects only the two approved Skill URIs. **Publish an App** appears after its reviewed record is published and verified. It is a Skill, so the Apps section stays empty until an actual App is approved and available. A fresh snapshot omits withdrawn listings and removes missing or invalid recommendations. The site can retain the previous verified view until the next successful refresh. After 24 hours, the browser withholds listings and copy actions. The intro stays available. The installer re-verifies any link the visitor previously copied. Browser freshness uses the visitor's clock.
 
-This candidate does not configure automatic refresh. Before launch, decide who will run the read-only refresh and Pages publication, including urgent withdrawal. An automated refresh can be added separately with explicit approval. Publishing an App, automatically indexing arbitrary publishers, and distributing a refreshed snapshot are separate changes. The local branded publishing review page stays with the installer.
+To update the verifier bundle, run the landing checkout's esbuild over the catalog workspace's `catalog/export-pages-snapshot.mjs` with `--bundle --platform=node --packages=external --format=esm` and output to `landing/scripts/export-catalog-snapshot.mjs`. The pinned AT Protocol dependencies are in the landing lockfile. Format the regenerated module with the repository's Prettier configuration. The branded local publishing review stays with the installer.

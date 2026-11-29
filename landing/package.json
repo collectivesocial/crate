@@ -10,6 +10,9 @@
     "astro": "astro"
   },
   "dependencies": {
+    "@atproto/crypto": "0.5.7",
+    "@atproto/lex-data": "0.1.11",
+    "@atproto/repo": "0.11.5",
     "@tailwindcss/vite": "^4.1.8",
     "astro": "^5.15.6",
     "tailwindcss": "^4.1.8"

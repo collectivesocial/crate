@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "observedAt": "2026-11-29T04:43:40.389Z",
-  "expiresAt": "2026-11-30T04:43:40.389Z",
+  "observedAt": "2026-11-29T04:56:09.559Z",
+  "expiresAt": "2026-11-30T04:56:09.559Z",
   "schemas": {
     "social.crate.catalog.app": "bafyreieeqiedqihp7cmzg4rg42ymiobss4oy4sbxprkx7cv257i6fnjry4",
     "social.crate.catalog.skill": "bafyreihba6nekfdktnkebetzufr3vs2afgwal6kcunlupakk7b46umxayy",
@@ -19,6 +19,19 @@
       "release": {
         "uri": "at://did:plc:z3gqvrsh4rlww5h4yht7sxhf/social.crate.catalog.release/publish-a-skill-v1",
         "cid": "bafkreia4sytsahx26p5wcf7zmjvuotcfxvoczuobbqfcns645ga234t46e"
+      }
+    },
+    {
+      "uri": "at://did:plc:z3gqvrsh4rlww5h4yht7sxhf/social.crate.catalog.skill/3n3gg24kxdt3c",
+      "publisherDid": "did:plc:z3gqvrsh4rlww5h4yht7sxhf",
+      "title": "Publish an App",
+      "summary": "Author a crate.social App with a website and pinned Skills, then review its exact release before publication.",
+      "category": "Authoring",
+      "createdAt": "2026-11-29T04:48:12Z",
+      "kind": "skill",
+      "release": {
+        "uri": "at://did:plc:z3gqvrsh4rlww5h4yht7sxhf/social.crate.catalog.release/publish-an-app-v1",
+        "cid": "bafkreid5yksbh3mdusgr5jboufqwgtstnkyjwvasbdgmbzqe725mjiuzgm"
       }
     }
   ]
