@@ -35,9 +35,25 @@ const sections = headings.filter(({ depth }) => depth === 2 || (overview && dept
           {groups.map(({ title, links }) => (
             <div class="topic-group">
               <p>{title}</p>
-              {links.map(([href, label]) => (
-                <a href={href} aria-current={Astro.url.pathname === href ? 'page' : undefined}>{label}</a>
-              ))}
+              <ul class="topic-links">
+                {links.map(([href, label]) => {
+                  const current = Astro.url.pathname === href;
+                  return (
+                    <li>
+                      <a href={href} aria-current={current ? 'page' : undefined}>{label}</a>
+                      {current && sections.length > 0 && (
+                        <ul class="section-links" aria-label={`Sections in ${label}`}>
+                          {sections.map(({ slug, text, depth }) => (
+                            <li class:list={{ 'subsection': depth === 3 }}>
+                              <a href={`#${slug}`}>{text}</a>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
             </div>
           ))}
         </nav>
@@ -54,16 +70,7 @@ const sections = headings.filter(({ depth }) => depth === 2 || (overview && dept
           <slot />
         </article>
       </main>
-      {sections.length > 0 && (
-        <aside class="section-sidebar">
-          <nav class="topics" aria-label="On this page">
-            <div class="topic-group">
-              <p>On this page</p>
-              {sections.map(({ slug, text }) => <a href={`#${slug}`}>{text}</a>)}
-            </div>
-          </nav>
-        </aside>
-      )}
+
     </div>
   </body>
 </html>
@@ -72,14 +79,16 @@ const sections = headings.filter(({ depth }) => depth === 2 || (overview && dept
   .docs-layout {
     width: min(100% - 32px, 1340px);
     display: grid;
-    grid-template-columns: minmax(10rem, 13rem) minmax(0, 1fr) minmax(9rem, 12rem);
+    grid-template-columns: minmax(11rem, 15rem) minmax(0, 1fr);
     gap: clamp(1rem, 3vw, 3rem);
     align-items: start;
   }
   aside {
     position: sticky;
     top: 1rem;
-    padding-block: 2rem;
+    max-height: calc(100dvh - 2rem);
+    overflow-y: auto;
+    padding: 2rem 4px 1rem;
   }
   .topics, .topic-group {
     display: grid;
@@ -95,9 +104,35 @@ const sections = headings.filter(({ depth }) => depth === 2 || (overview && dept
     padding-inline: 0.65rem;
     font-weight: 700;
   }
+  .topic-links,
+  .section-links {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .section-links {
+    margin: 0.25rem 0 0.45rem 0.65rem;
+    padding-inline-start: 0.45rem;
+    border-inline-start: 1px solid var(--edge);
+  }
+  .section-links .subsection {
+    padding-inline-start: 0.5rem;
+  }
   .topics a {
     display: block;
     padding: 0.35rem 0.65rem;
+    border-radius: 8px;
+    text-decoration: none;
+  }
+  .topics a:hover {
+    color: var(--accent);
+    background: var(--art);
+  }
+  .breadcrumb a {
+    text-decoration: none;
+  }
+  .breadcrumb a:hover {
+    color: var(--ink);
   }
   .topics a[aria-current] {
     background: var(--art);
@@ -136,13 +171,9 @@ const sections = headings.filter(({ depth }) => depth === 2 || (overview && dept
     max-width: 28rem;
     margin-block: 1.25rem;
   }
-  @media (max-width: 1050px) {
-    .docs-layout { grid-template-columns: 11rem minmax(0, 1fr); }
-    .section-sidebar { display: none; }
-  }
   @media (max-width: 760px) {
     .docs-layout { display: block; }
-    aside { position: static; padding-block: 1rem 0; }
+    aside { position: static; max-height: none; overflow: visible; padding-block: 1rem 0; }
     .topics { display: flex; align-items: start; gap: 0.5rem; }
     .guide { padding-top: 1rem; }
   }
