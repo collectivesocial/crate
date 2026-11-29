@@ -1,0 +1,35 @@
+---
+import PublicProfile from '../../layouts/PublicProfile.astro';
+---
+
+<PublicProfile title="Profile">
+  <article class="detail">
+    <div class="profile-identity">
+      <img id="profile-avatar" alt="" width="56" height="56" referrerpolicy="no-referrer" hidden />
+      <div>
+        <h1 id="profile-name">Profile</h1>
+        <p id="profile-handle" class="muted" hidden></p>
+      </div>
+    </div>
+    <p id="profile-status" role="status">Loading public profile…</p>
+    <div id="profile-content" hidden>
+      <p>Crate follows are coming to profiles.</p>
+      <section aria-labelledby="published-title">
+        <h2 id="published-title">Published apps and skills</h2>
+        <div id="profile-listings" class="grid"></div>
+      </section>
+      <section aria-labelledby="profile-agents">
+        <h2 id="profile-agents">Agents</h2>
+        <p>No verified public agents are listed here yet.</p>
+      </section>
+      <section aria-labelledby="profile-contact">
+        <h2 id="profile-contact">Contact</h2>
+        <p>No public contact option is listed here.</p>
+      </section>
+    </div>
+  </article>
+</PublicProfile>
+
+<script>
+  import '../../scripts/public-profile.js';
+</script>
