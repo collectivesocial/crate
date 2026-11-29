@@ -1,0 +1,23 @@
+# Verified Pages catalog
+
+The existing GitHub Pages workflow builds the static Astro landing site. The intro and handle proof use the existing files. Both `/library/` and `/library.html` render the same catalog, so links from the intro continue to work. The catalog reads a static, same-origin snapshot. It requires no database, runtime Worker, or new paid infrastructure.
+
+The catalog currently contains **Publish a Skill** and **Publish an App**. Both are Skills, so the Apps section is empty. The exported listings, publisher DID and recommendations came from a signed repository read, with catalog schemas resolved from the public Lexicon namespace. Both release pins were verified against their signed listings. The browser copies the original release URI and CID without modification. Default Crate artwork is used for these listings.
+
+## Refresh
+
+The Pages workflow refreshes the verified snapshot hourly and on landing deployments. It verifies public sources before replacing the snapshot in the deployment artifact. A failed refresh leaves the previous deployment in place. The committed snapshot supports an offline build. The workflow replaces it with freshly verified data before upload.
+
+To rehearse the deployment build locally:
+
+```sh
+npm ci --prefix landing
+npm run build --prefix landing
+snapshot=$(mktemp)
+node landing/scripts/export-catalog-snapshot.mjs >"$snapshot" &&
+  cp "$snapshot" landing/dist/catalog-snapshot.json
+```
+
+The bundle reuses the Crate catalog's read-only verifier and projects only the two approved Skill URIs. **Publish an App** appears after its reviewed record is published and verified. It is a Skill, so the Apps section stays empty until an actual App is approved and available. A fresh snapshot omits withdrawn listings and removes missing or invalid recommendations. The site can retain the previous verified view until the next successful refresh. After 24 hours, the browser withholds listings and copy actions. The intro stays available. The installer re-verifies any link the visitor previously copied. Browser freshness uses the visitor's clock.
+
+To update the verifier bundle, run the landing checkout's esbuild over the catalog workspace's `catalog/export-pages-snapshot.mjs` with `--bundle --platform=node --packages=external --format=esm` and output to `landing/scripts/export-catalog-snapshot.mjs`. The pinned AT Protocol dependencies are in the landing lockfile. Format the regenerated module with the repository's Prettier configuration. The branded local publishing review stays with the installer.

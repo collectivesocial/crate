@@ -1,0 +1,287 @@
+(() => {
+  const view = document.getElementById('view');
+  const snapshotStatus = document.getElementById('snapshot-status');
+  const themeButton = document.getElementById('theme');
+  const library = '/library/';
+  let snapshot;
+  let failed = false;
+  let expiresAt = 0;
+
+  function element(tag, content, className) {
+    const node = document.createElement(tag);
+    if (content) node.textContent = content;
+    if (className) node.className = className;
+    return node;
+  }
+
+  function link(label, href) {
+    const node = element('a', label);
+    node.href = href;
+    return node;
+  }
+
+  function applyTheme(value) {
+    document.documentElement.dataset.theme = value;
+    themeButton.textContent = value === 'dark' ? 'Light mode' : 'Dark mode';
+  }
+  try {
+    applyTheme(
+      localStorage.getItem('crate-prototype-theme') ||
+        (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+    );
+  } catch {
+    applyTheme('light');
+  }
+  themeButton.addEventListener('click', () => {
+    const value =
+      document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+    applyTheme(value);
+    try {
+      localStorage.setItem('crate-prototype-theme', value);
+    } catch {}
+  });
+
+  function artwork() {
+    const background = element('div', '', 'art');
+    const icon = element('img');
+    icon.src = '/crate-social.svg';
+    icon.alt = '';
+    icon.width = 56;
+    icon.height = 56;
+    background.append(icon);
+    return background;
+  }
+
+  function activeSnapshot() {
+    return snapshot && Date.now() < expiresAt;
+  }
+
+  function listSection(kind, rows, filtered) {
+    const title = kind === 'app' ? 'Apps' : 'Skills';
+    const section = element('section');
+    section.append(element('h2', title));
+    if (!rows.length) {
+      section.append(
+        element(
+          'p',
+          filtered
+            ? 'No matching ' + title.toLowerCase() + '.'
+            : 'No verified ' + title.toLowerCase() + ' are listed yet.',
+          'empty'
+        )
+      );
+      return section;
+    }
+    const grid = element('div', '', 'grid');
+    for (const row of rows) {
+      const card = element('article', '', 'card');
+      const body = element('div');
+      const heading = element('h3');
+      heading.append(
+        link(row.title, library + '#listing/' + encodeURIComponent(row.uri))
+      );
+      body.append(
+        element(
+          'p',
+          [kind === 'app' ? 'App' : 'Skill', row.category]
+            .filter(Boolean)
+            .join(' · '),
+          'badge'
+        ),
+        heading,
+        element('p', row.summary),
+        element('p', 'Publisher ' + row.publisherDid, 'muted')
+      );
+      card.append(artwork(), body);
+      grid.append(card);
+    }
+    section.append(grid);
+    return section;
+  }
+
+  function browse(params) {
+    view.append(document.getElementById('browse').content.cloneNode(true));
+    const form = document.getElementById('catalog-search');
+    const allowed = ['q', 'kind', 'category', 'sort'];
+    const kind = params.get('kind');
+    const category = params.get('category');
+    const query = (params.get('q') || '').trim().toLowerCase();
+    const rows = activeSnapshot() ? snapshot.listings : [];
+    const categories = [
+      ...new Set(rows.map((row) => row.category).filter(Boolean)),
+    ].sort();
+    for (const label of categories) {
+      const option = element('option', label);
+      option.value = label;
+      form.elements.category.append(option);
+    }
+    for (const field of allowed)
+      form.elements[field].value = params.get(field) || '';
+    const update = (event) => {
+      event.preventDefault();
+      const next = new URLSearchParams(
+        [...new FormData(form)].filter(([, value]) => value.trim())
+      );
+      location.hash = next.size ? 'browse?' + next : 'browse';
+    };
+    form.addEventListener('submit', update);
+    form.querySelector('.filters').addEventListener('change', update);
+    if (!activeSnapshot()) return;
+    const matches = rows.filter(
+      (row) =>
+        (!category || row.category === category) &&
+        [row.title, row.summary, row.publisherDid].some((value) =>
+          value.toLowerCase().includes(query)
+        )
+    );
+    if (params.get('sort') === 'newest')
+      matches.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+    const results = document.getElementById('results');
+    for (const type of ['app', 'skill']) {
+      if (!kind || kind === type)
+        results.append(
+          listSection(
+            type,
+            matches.filter((row) => row.kind === type),
+            Boolean(query || category)
+          )
+        );
+    }
+  }
+
+  function detail(uri) {
+    const row =
+      activeSnapshot() && snapshot.listings.find((entry) => entry.uri === uri);
+    view.append(link('Back to browse', library + '#browse'));
+    if (!row) {
+      view.append(
+        element('h1', snapshot ? 'Listing unavailable' : 'Loading listing')
+      );
+      return;
+    }
+    const article = element('article', '', 'detail');
+    article.append(
+      element('p', row.kind === 'app' ? 'App' : 'Skill', 'badge'),
+      element('h1', row.title),
+      element('p', row.summary),
+      artwork(),
+      element('p', 'Publisher ' + row.publisherDid, 'muted')
+    );
+    if (row.release) {
+      const href = new URL(
+        '/library#install/' +
+          encodeURIComponent(row.release.uri) +
+          '/' +
+          row.release.cid,
+        location.origin
+      ).href;
+      const label = element('label', 'Pinned install link');
+      const input = element('input');
+      input.readOnly = true;
+      input.value = href;
+      label.append(input);
+      const copy = element('button', 'Copy install link', 'primary');
+      const status = element('p');
+      status.setAttribute('role', 'status');
+      copy.addEventListener('click', async () => {
+        if (!activeSnapshot()) {
+          render();
+          return;
+        }
+        try {
+          await navigator.clipboard.writeText(href);
+          status.textContent = 'Install link copied.';
+        } catch {
+          input.focus();
+          input.select();
+          status.textContent = 'Link selected. Copy it using your device.';
+        }
+      });
+      article.append(
+        element('h2', 'Install'),
+        element(
+          'p',
+          'Give this exact release link to an agent host that supports Crate installs.'
+        ),
+        label,
+        status,
+        copy
+      );
+    }
+    view.append(article);
+  }
+
+  function render() {
+    const [route, query] = location.hash.slice(1).split('?');
+    const [page, id] = route.split('/');
+    view.replaceChildren();
+    document.querySelectorAll('nav a').forEach((item) => {
+      if (item.hash === (page === 'people' ? '#people' : '#browse'))
+        item.setAttribute('aria-current', 'page');
+      else item.removeAttribute('aria-current');
+    });
+    if (page === 'listing') {
+      let uri;
+      try {
+        uri = decodeURIComponent(id);
+      } catch {}
+      detail(uri);
+    } else if (page === 'people') {
+      view.append(
+        element('h1', 'People'),
+        element(
+          'p',
+          'There are no verified public agent cards in the catalog yet.'
+        )
+      );
+    } else if (page === 'install') {
+      view.append(
+        element('h1', 'Install a pinned release'),
+        element(
+          'p',
+          'Copy this URL into an agent host that supports Crate installs. The host verifies the exact release before installation.'
+        ),
+        link('Browse verified listings', library + '#browse')
+      );
+    } else {
+      browse(new URLSearchParams(query));
+    }
+    snapshotStatus.textContent = activeSnapshot()
+      ? 'Repository records verified ' +
+        new Date(snapshot.observedAt).toLocaleString() +
+        '.'
+      : failed
+        ? 'The verified catalog could not load. Try refreshing the page.'
+        : snapshot
+          ? 'The verified catalog snapshot has expired. Listings will return after the next verification.'
+          : 'Loading verified listings…';
+    document.title =
+      (view.querySelector('h1')?.textContent || 'Library') + ' · Crate';
+  }
+
+  addEventListener('hashchange', render);
+  addEventListener('pageshow', render);
+  addEventListener('focus', () => {
+    if (snapshot && !activeSnapshot()) render();
+  });
+  render();
+  fetch('/catalog-snapshot.json', { cache: 'no-store' })
+    .then(async (response) => {
+      if (!response.ok) throw new Error('Catalog unavailable');
+      const data = await response.json();
+      const timestamp = Date.parse(data.expiresAt);
+      if (
+        data.version !== 1 ||
+        !Array.isArray(data.listings) ||
+        !Number.isFinite(timestamp)
+      )
+        throw new Error('Invalid snapshot');
+      snapshot = data;
+      expiresAt = timestamp;
+      if (expiresAt > Date.now()) setTimeout(render, expiresAt - Date.now());
+    })
+    .catch(() => {
+      failed = true;
+    })
+    .finally(render);
+})();

@@ -5,6 +5,9 @@ on:
     branches: [main]
     paths:
       - 'landing/**'
+      - '.github/workflows/deploy-landing.yml'
+  schedule:
+    - cron: '17 * * * *'
   workflow_dispatch:
 
 permissions:
@@ -14,7 +17,7 @@ permissions:
 
 concurrency:
   group: pages-landing
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   build:
@@ -33,6 +36,11 @@ jobs:
 
       - name: Build
         run: npm run build --prefix landing
+
+      - name: Refresh verified catalog
+        run: |
+          node landing/scripts/export-catalog-snapshot.mjs > "$RUNNER_TEMP/catalog-snapshot.json"
+          cp "$RUNNER_TEMP/catalog-snapshot.json" landing/dist/catalog-snapshot.json
 
       - uses: actions/upload-pages-artifact@v3
         with:
