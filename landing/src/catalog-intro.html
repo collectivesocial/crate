@@ -468,36 +468,23 @@
         margin: 0;
         padding-inline-start: 20px;
       }
-      .illustration .binding-handle {
+      .identity-label {
         position: absolute;
-        top: 66.4%;
-        transform: translateY(-50%);
-        width: 35%;
-        text-align: center;
+        left: var(--x);
+        top: var(--y);
+        transform: translate(-50%, -50%);
         white-space: nowrap;
-        color: var(--ink);
+        color: #1e1b4b;
         font:
-          600 16px/1.2 Inter,
+          700 var(--size)/1.2 Inter,
           system-ui,
           sans-serif;
       }
-      .illustration .binding-handle.agent {
-        left: 1.05%;
-      }
-      .illustration .binding-handle.owner {
-        right: 1.12%;
-      }
-      .illustration .relationship {
-        position: absolute;
-        top: 80.6%;
-        transform: translateY(-50%);
-        inset-inline: 20%;
-        text-align: center;
+      .identity-label.handle {
         color: var(--ink);
-        font:
-          700 17px/1.2 Inter,
-          system-ui,
-          sans-serif;
+      }
+      .identity-label.contact {
+        color: #fff;
       }
       .illustration .team-title,
       .illustration .team-entry,
@@ -1391,28 +1378,36 @@
                 <span class="crate-handle">@riley.example.com</span>
               </div>
               <div class="illustration" data-step="4" hidden>
-                <img
-                  src="intro-art/chapter-05-v3-01-agent.png"
-                  alt=""
-                  loading="lazy"
-                  decoding="async"
-                />
-                <img
-                  src="intro-art/chapter-05-v3-02-riley.png"
-                  alt=""
-                  loading="lazy"
-                  decoding="async"
-                />
-                <div class="layer" data-layer="agent-piece">
+                <div class="layer" data-layer="portraits">
                   <img
-                    src="intro-art/chapter-05-v3-03-agent-piece.png"
+                    src="intro-art/chapter-05-v4-01-agent.png"
                     alt=""
                     loading="lazy"
                     decoding="async"
-                  />
+                  /><img
+                    src="intro-art/chapter-05-v4-02-riley.png"
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                  /><span
+                    class="identity-label handle"
+                    style="--x: 19.531%; --y: 40.039%; --size: 11px"
+                    >@riley-agent.example.com</span
+                  ><span
+                    class="identity-label handle"
+                    style="--x: 78.385%; --y: 40.039%; --size: 12px"
+                    >@riley.example.com</span
+                  >
+                </div>
+                <div class="layer" data-layer="agent-piece">
                   <img
+                    src="intro-art/chapter-05-v4-03-agent-piece.png"
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                  /><img
                     data-confirmation
-                    src="intro-art/chapter-05-v3-05-agent-check.png"
+                    src="intro-art/chapter-05-v4-05-agent-check.png"
                     alt=""
                     loading="lazy"
                     decoding="async"
@@ -1420,41 +1415,87 @@
                 </div>
                 <div class="layer" data-layer="riley-piece">
                   <img
-                    src="intro-art/chapter-05-v3-04-riley-piece.png"
+                    src="intro-art/chapter-05-v4-04-riley-piece.png"
                     alt=""
                     loading="lazy"
                     decoding="async"
-                  />
-                  <img
+                  /><img
                     data-confirmation
-                    src="intro-art/chapter-05-v3-06-riley-check.png"
+                    src="intro-art/chapter-05-v4-06-riley-check.png"
                     alt=""
                     loading="lazy"
                     decoding="async"
                   />
                 </div>
-                <div class="layer" data-layer="confirmed">
+                <div class="layer" data-layer="identity-rays">
                   <img
-                    src="intro-art/chapter-05-v3-07-rays.png"
+                    src="intro-art/chapter-05-v4-07-rays.png"
                     alt=""
                     loading="lazy"
                     decoding="async"
                   />
-                  <svg viewBox="0 0 1536 1024" aria-hidden="true">
-                    <path
-                      d="M285 714V778Q285 825 332 825H420M1250 714V778Q1250 825 1203 825H1116"
-                      fill="none"
-                      stroke="var(--accent)"
-                      stroke-width="10"
-                      stroke-linecap="round"
-                    />
-                  </svg>
-                  <span class="relationship">Agent of @riley.example.com</span>
                 </div>
-                <span class="binding-handle agent"
-                  >@riley-agent.example.com</span
-                >
-                <span class="binding-handle owner">@riley.example.com</span>
+                <div class="layer" data-layer="directory-connectors">
+                  <img
+                    src="intro-art/chapter-05-v4-08-connectors.png"
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </div>
+                <div class="layer" data-layer="directory-card">
+                  <img
+                    src="intro-art/chapter-05-v4-09-directory-card.png"
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                  /><img
+                    src="intro-art/chapter-05-v4-10-directory-tab.png"
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                  /><img
+                    src="intro-art/chapter-05-v4-11-card-riley.png"
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                  /><img
+                    src="intro-art/chapter-05-v4-12-card-agent.png"
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                  /><span
+                    class="identity-label"
+                    style="--x: 28.32%; --y: 55.957%; --size: 13px"
+                    >Directory</span
+                  >
+                </div>
+                <div class="layer" data-layer="directory-routing">
+                  <img
+                    src="intro-art/chapter-05-v4-13-contact-button.png"
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                  /><img
+                    src="intro-art/chapter-05-v4-14-routing-pill.png"
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                  /><img
+                    src="intro-art/chapter-05-v4-15-directory-rays.png"
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                  /><span
+                    class="identity-label contact"
+                    style="--x: 63.802%; --y: 68.457%; --size: 20px"
+                    >Contact Riley</span
+                  ><span
+                    class="identity-label"
+                    style="--x: 63.802%; --y: 80.957%; --size: 13px"
+                    >Routes through Riley’s agent</span
+                  >
+                </div>
               </div>
               <div class="illustration" data-step="5" hidden>
                 <div class="layer" data-layer="record" style="--row: 19.43%">
@@ -2230,19 +2271,22 @@
             return;
           }
           if (step === 4) {
-            const [agent, owner, confirmed] = scene.layers;
-            const joined = fade(t, 0.53, 0.66);
-            const checks = [fade(t, 0.16, 0.3), fade(t, 0.44, 0.53)];
+            const [portraits, agent, owner, rays, connectors, card, routing] =
+              scene.layers;
+            const joined = reduce ? 1 : fade(t, 0.41, 0.53);
+            const checks = [fade(t, 0.23, 0.32), fade(t, 0.35, 0.41)];
             [agent, owner].forEach((piece, i) => {
-              piece.style.opacity = 1;
-              piece.style.transform = reduce
-                ? 'none'
-                : `translateX(${(i === 0 ? -82 : 82) * (1 - joined)}px)`;
+              piece.style.opacity = reduce ? 1 : fade(t, 0.12, 0.23);
+              piece.style.transform = `translateX(${(i === 0 ? -16 : 16) * (1 - joined)}px)`;
               piece.querySelector('[data-confirmation]').style.opacity = reduce
                 ? 1
                 : checks[i];
             });
-            confirmed.style.opacity = reduce ? 1 : fade(t, 0.66, 0.79);
+            portraits.style.opacity = reduce ? 1 : fade(t, 0, 0.13);
+            rays.style.opacity = reduce ? 1 : fade(t, 0.53, 0.6);
+            connectors.style.opacity = reduce ? 1 : fade(t, 0.58, 0.67);
+            card.style.opacity = reduce ? 1 : fade(t, 0.65, 0.76);
+            routing.style.opacity = reduce ? 1 : fade(t, 0.76, 0.88);
             return;
           }
           if (step === 6) {
