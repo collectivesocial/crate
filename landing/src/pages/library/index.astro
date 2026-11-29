@@ -1,4 +1,29 @@
 ---
-import library from '../../../public/library.html?raw';
+import CatalogHeader from '../../components/CatalogHeader.astro';
+import CatalogBrowse from '../../components/CatalogBrowse.astro';
+import '../../styles/catalog-library.css';
 ---
-<Fragment set:html={library} />
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Library · Crate</title>
+    <link rel="icon" type="image/svg+xml" href="/crate-social.svg" />
+    <script>
+      import '../../scripts/catalog-library.js';
+    </script>
+  </head>
+  <body>
+    <CatalogHeader />
+    <main class="shell" id="main">
+      <div id="view"></div>
+      <p id="snapshot-status" class="muted" role="status">
+        Loading verified listings…
+      </p>
+      <noscript>Enable JavaScript to browse verified listings.</noscript>
+    </main>
+    <CatalogBrowse />
+  </body>
+</html>

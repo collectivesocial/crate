@@ -4,68 +4,13 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Library · Crate</title>
-    <link rel="icon" type="image/svg+xml" href="/crate-social.svg" />
-    <link rel="stylesheet" href="/catalog-library.css" />
-    <script defer src="/catalog-library.js"></script>
+    <link rel="canonical" href="https://crate.social/library/" />
+    <script>
+      const hash = location.hash === '#browse' ? '' : location.hash;
+      location.replace('/library/' + location.search + hash);
+    </script>
   </head>
   <body>
-    <header>
-      <div class="shell bar">
-        <a class="brand" href="/"
-          ><img src="/crate-social.svg" alt="" width="34" height="34" />Crate</a
-        >
-        <nav aria-label="Main navigation">
-          <a href="/#intro">Intro</a><a href="/library/#browse">Browse</a
-          ><a href="/library/#people">People</a>
-        </nav>
-        <button id="theme" type="button" class="button"></button>
-      </div>
-    </header>
-    <main class="shell" id="main">
-      <div id="view"></div>
-      <p id="snapshot-status" class="muted" role="status">
-        Loading verified listings…
-      </p>
-    </main>
-    <template id="browse">
-      <h1>A public library of apps and skills</h1>
-      <form id="catalog-search" class="stack">
-        <label for="query">Search apps and skills</label>
-        <div class="search">
-          <input
-            id="query"
-            name="q"
-            type="search"
-            placeholder="Search by name, capability, or publisher"
-          />
-          <button class="primary">Search</button>
-        </div>
-        <div class="filters">
-          <label
-            >Type
-            <select name="kind">
-              <option value="">All</option>
-              <option value="app">Apps</option>
-              <option value="skill">Skills</option>
-            </select>
-          </label>
-          <label
-            >Category
-            <select name="category">
-              <option value="">All categories</option>
-            </select></label
-          >
-          <label
-            >Sort
-            <select name="sort">
-              <option value="">Relevance</option>
-              <option value="newest">Newest</option>
-            </select>
-          </label>
-          <a href="/library/#browse">Clear search and filters</a>
-        </div>
-      </form>
-      <div id="results"></div>
-    </template>
+    <a href="/library/">Browse Crate</a>
   </body>
 </html>

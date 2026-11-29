@@ -195,7 +195,12 @@
       const next = new URLSearchParams(
         [...new FormData(form)].filter(([, value]) => value.trim())
       );
-      location.hash = next.size ? 'browse?' + next : 'browse';
+      if (next.size) {
+        location.hash = 'browse?' + next;
+      } else if (location.hash) {
+        history.pushState(null, '', library);
+        render();
+      }
     };
     form.addEventListener('submit', update);
     form.querySelector('.filters').addEventListener('change', update);
@@ -225,7 +230,7 @@
   function detail(uri) {
     const row =
       activeSnapshot() && snapshot.listings.find((entry) => entry.uri === uri);
-    view.append(link('Back to browse', library + '#browse'));
+    view.append(link('Back to browse', library));
     if (!row) {
       view.append(
         element('h1', snapshot ? 'Listing unavailable' : 'Loading listing')
@@ -346,7 +351,10 @@
     const [page, id] = route.split('/');
     view.replaceChildren();
     document.querySelectorAll('nav a').forEach((item) => {
-      if (item.hash === (page === 'people' ? '#people' : '#browse'))
+      if (
+        item.pathname === library &&
+        item.hash === (page === 'people' ? '#people' : '')
+      )
         item.setAttribute('aria-current', 'page');
       else item.removeAttribute('aria-current');
     });
@@ -371,7 +379,7 @@
           'p',
           'Copy this URL into an agent host that supports Crate installs. The host verifies the exact release before installation.'
         ),
-        link('Browse verified listings', library + '#browse')
+        link('Browse verified listings', library)
       );
     } else {
       browse(new URLSearchParams(query));
