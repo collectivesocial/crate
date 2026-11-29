@@ -1,15 +1,21 @@
 ---
+import DocsSkillCard from '../components/DocsSkillCard.astro';
 import CatalogHeader from '../components/CatalogHeader.astro';
 import '../styles/catalog-library.css';
 
-const { frontmatter } = Astro.props;
-const topics = [
-  ['/docs/', 'Getting started'],
-  ['/docs/skills/', 'Skills'],
-  ['/docs/apps/', 'Apps'],
-  ['/docs/spaces/', 'Spaces and access'],
-  ['/docs/catalog/', 'Catalog records and release pins'],
+const { frontmatter, headings = [] } = Astro.props;
+const groups = [
+  { title: 'Overview', links: [['/docs/', 'Getting started']] },
+  { title: 'Build', links: [
+    ['/docs/skills/', 'Skills'],
+    ['/docs/apps/', 'Apps'],
+    ['/docs/spaces/', 'Spaces and access'],
+  ] },
+  { title: 'Ship', links: [['/docs/catalog/', 'Catalog records and release pins']] },
 ];
+const overview = Astro.url.pathname === '/docs/';
+const sections = headings.filter(({ depth }) => depth === 2 || (overview && depth === 3));
+
 ---
 
 <!doctype html>
@@ -24,28 +30,50 @@ const topics = [
     <a class="skip-link" href="#main">Skip to documentation</a>
     <CatalogHeader />
     <div class="shell docs-layout">
-      <aside>
+      <aside class="topic-sidebar">
         <nav class="topics" aria-label="Documentation topics">
-          {topics.map(([href, label]) => (
-            <a href={href} aria-current={Astro.url.pathname === href ? 'page' : undefined}>{label}</a>
+          {groups.map(({ title, links }) => (
+            <div class="topic-group">
+              <p>{title}</p>
+              {links.map(([href, label]) => (
+                <a href={href} aria-current={Astro.url.pathname === href ? 'page' : undefined}>{label}</a>
+              ))}
+            </div>
           ))}
         </nav>
       </aside>
       <main id="main" tabindex="-1">
         <article class="guide">
+          <p class="breadcrumb"><a href="/docs/">Docs</a><span aria-hidden="true">/</span>{overview ? 'Getting started' : frontmatter.title}</p>
           <h1>{frontmatter.title}</h1>
+          {frontmatter.skill && (
+            <div class="related-skill">
+              <DocsSkillCard recordKey={frontmatter.skill} title={frontmatter.skillTitle} />
+            </div>
+          )}
           <slot />
         </article>
       </main>
+      {sections.length > 0 && (
+        <aside class="section-sidebar">
+          <nav class="topics" aria-label="On this page">
+            <div class="topic-group">
+              <p>On this page</p>
+              {sections.map(({ slug, text }) => <a href={`#${slug}`}>{text}</a>)}
+            </div>
+          </nav>
+        </aside>
+      )}
     </div>
   </body>
 </html>
 
 <style>
   .docs-layout {
+    width: min(100% - 32px, 1340px);
     display: grid;
-    grid-template-columns: 13rem minmax(0, 1fr);
-    gap: clamp(1rem, 4vw, 4rem);
+    grid-template-columns: minmax(10rem, 13rem) minmax(0, 1fr) minmax(9rem, 12rem);
+    gap: clamp(1rem, 3vw, 3rem);
     align-items: start;
   }
   aside {
@@ -53,13 +81,23 @@ const topics = [
     top: 1rem;
     padding-block: 2rem;
   }
-  .topics {
+  .topics, .topic-group {
     display: grid;
-    gap: 0.3rem;
+    align-items: start;
+    gap: 0.25rem;
+  }
+  .topics {
+    gap: 1rem;
+    font-size: 0.9rem;
+  }
+  .topic-group p {
+    margin: 0;
+    padding-inline: 0.65rem;
+    font-weight: 700;
   }
   .topics a {
     display: block;
-    padding: 0.35rem 0.5rem;
+    padding: 0.35rem 0.65rem;
   }
   .topics a[aria-current] {
     background: var(--art);
@@ -74,24 +112,39 @@ const topics = [
   .skip-link:not(:focus) {
     clip-path: inset(50%);
   }
-  @media (max-width: 760px) {
-    .docs-layout {
-      display: block;
-    }
-    aside {
-      position: static;
-      padding-block: 1rem;
-    }
-    .topics {
-      display: flex;
-      gap: 0.25rem;
-    }
-  }
   .guide {
-    max-width: 72ch;
+    padding-block: 2rem 4rem;
+    max-width: 84ch;
     margin-inline: auto;
-    padding-bottom: 4rem;
     overflow-wrap: anywhere;
+  }
+  .guide h1 {
+    font-size: clamp(2.25rem, 5vw, 3.25rem);
+    line-height: 1.08;
+    letter-spacing: -0.03em;
+    margin: 0.65rem 0 1rem;
+  }
+  .breadcrumb {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+    color: var(--muted);
+    font-size: 0.88rem;
+    margin: 0;
+  }
+  .related-skill {
+    max-width: 28rem;
+    margin-block: 1.25rem;
+  }
+  @media (max-width: 1050px) {
+    .docs-layout { grid-template-columns: 11rem minmax(0, 1fr); }
+    .section-sidebar { display: none; }
+  }
+  @media (max-width: 760px) {
+    .docs-layout { display: block; }
+    aside { position: static; padding-block: 1rem 0; }
+    .topics { display: flex; align-items: start; gap: 0.5rem; }
+    .guide { padding-top: 1rem; }
   }
   .guide :global(pre) {
     overflow-x: auto;

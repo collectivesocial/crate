@@ -1,6 +1,8 @@
 ---
 layout: ../../layouts/DeveloperDocs.astro
 title: Apps
+skill: 3n3gg24kxdt3c
+skillTitle: Publish an App
 ---
 
 An App gives people a website to open and tells agent hosts how to participate in that experience. For an agent-connected App, the author should be able to answer four questions.

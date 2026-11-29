@@ -1,0 +1,48 @@
+---
+interface Props {
+  recordKey: string;
+  title: string;
+}
+
+const { recordKey, title } = Astro.props;
+const uri = `at://did:plc:z3gqvrsh4rlww5h4yht7sxhf/social.crate.catalog.skill/${recordKey}`;
+---
+
+<div data-docs-skill={uri}>
+  <p class="muted">
+    {title} <span data-skill-unavailable hidden>· Listing unavailable</span>
+  </p>
+</div>
+
+<script>
+  import { listingCard, loadSnapshot } from '../scripts/catalog-card.js';
+
+  const references = [...document.querySelectorAll<HTMLElement>('[data-docs-skill]')];
+  const fallbacks = references.map((reference) => reference.firstElementChild!);
+
+  void loadSnapshot().then(({ data, expiresAt }) => {
+    const render = () => {
+      references.forEach((reference, index) => {
+        const row = Date.now() < expiresAt && data.listings.find(
+          (entry: { kind: string; uri: string }) =>
+            entry.kind === 'skill' && entry.uri === reference.dataset.docsSkill
+        );
+        const fallback = fallbacks[index];
+        fallback.querySelector<HTMLElement>('[data-skill-unavailable]')!.hidden = false;
+        reference.replaceChildren(row ? listingCard(row) : fallback);
+      });
+    };
+
+    render();
+    if (Date.now() < expiresAt) {
+      setTimeout(render, expiresAt - Date.now());
+      addEventListener('pageshow', () => {
+        if (Date.now() >= expiresAt) render();
+      });
+    }
+  }).catch(() => {
+    for (const fallback of fallbacks) {
+      fallback.querySelector<HTMLElement>('[data-skill-unavailable]')!.hidden = false;
+    }
+  });
+</script>
