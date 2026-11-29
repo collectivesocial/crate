@@ -1,3 +1,12 @@
+import {
+  artwork,
+  element,
+  link,
+  listingCard,
+  loadSnapshot,
+  publisherAttribution,
+} from './catalog-card.js';
+
 (() => {
   const view = document.getElementById('view');
   const snapshotStatus = document.getElementById('snapshot-status');
@@ -5,114 +14,6 @@
   let snapshot;
   let failed = false;
   let expiresAt = 0;
-
-  function element(tag, content, className) {
-    const node = document.createElement(tag);
-    if (content) node.textContent = content;
-    if (className) node.className = className;
-    return node;
-  }
-
-  function link(label, href) {
-    const node = element('a', label);
-    node.href = href;
-    return node;
-  }
-
-  function artwork() {
-    const background = element('div', '', 'art');
-    const icon = element('img');
-    icon.src = '/crate-social.svg';
-    icon.alt = '';
-    icon.width = 56;
-    icon.height = 56;
-    background.append(icon);
-    return background;
-  }
-
-  const crateDid = 'did:plc:z3gqvrsh4rlww5h4yht7sxhf';
-  const publisherProfiles = new Map();
-
-  function publisherProfile(did) {
-    if (did === crateDid)
-      return Promise.resolve({
-        handle: 'crate.social',
-        displayName: 'Crate',
-        avatar: '/crate-social.svg',
-      });
-    if (!publisherProfiles.has(did)) {
-      const url = new URL(
-        'https://public.api.bsky.app/xrpc/app.bsky.actor.getProfile'
-      );
-      url.searchParams.set('actor', did);
-      publisherProfiles.set(
-        did,
-        fetch(url, { credentials: 'omit', signal: AbortSignal.timeout(5000) })
-          .then(async (response) => {
-            if (!response.ok) return null;
-            const profile = await response.json();
-            if (
-              profile.did !== did ||
-              typeof profile.handle !== 'string' ||
-              profile.handle.length > 253 ||
-              !/^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z](?:[a-z0-9-]{0,61}[a-z0-9])?$/i.test(
-                profile.handle
-              )
-            )
-              return null;
-            const avatar =
-              typeof profile.avatar === 'string' && URL.canParse(profile.avatar)
-                ? new URL(profile.avatar)
-                : null;
-            return {
-              handle: profile.handle,
-              displayName:
-                typeof profile.displayName === 'string'
-                  ? profile.displayName.trim()
-                  : '',
-              avatar:
-                avatar?.origin === 'https://cdn.bsky.app' &&
-                !avatar.username &&
-                !avatar.password
-                  ? avatar.href
-                  : null,
-            };
-          })
-          .catch(() => null)
-      );
-    }
-    return publisherProfiles.get(did);
-  }
-
-  function publisherAttribution(did) {
-    const line = element('div', '', 'publisher');
-    const avatar = element('span', '•', 'publisher-avatar');
-    avatar.setAttribute('aria-hidden', 'true');
-    const identity = element('div', '', 'publisher-identity');
-    const name = element('strong');
-    name.hidden = true;
-    const handle = element('span', 'Publisher profile unavailable', 'muted');
-    identity.append(name, handle);
-    line.append(avatar, identity);
-    void publisherProfile(did).then((profile) => {
-      if (!profile) return;
-      name.textContent = profile.displayName;
-      name.hidden = !profile.displayName;
-      handle.textContent = '@' + profile.handle;
-      avatar.textContent = profile.handle[0].toUpperCase();
-      if (!profile.avatar) return;
-      const image = element('img');
-      image.alt = '';
-      image.width = 32;
-      image.height = 32;
-      image.referrerPolicy = 'no-referrer';
-      image.addEventListener('load', () => avatar.replaceChildren(image), {
-        once: true,
-      });
-      image.src = profile.avatar;
-    });
-    return line;
-  }
 
   function activeSnapshot() {
     return snapshot && Date.now() < expiresAt;
@@ -135,28 +36,7 @@
       return section;
     }
     const grid = element('div', '', 'grid');
-    for (const row of rows) {
-      const card = element('article', '', 'card');
-      const body = element('div');
-      const heading = element('h3');
-      heading.append(
-        link(row.title, library + '#listing/' + encodeURIComponent(row.uri))
-      );
-      body.append(
-        element(
-          'p',
-          [kind === 'app' ? 'App' : 'Skill', row.category]
-            .filter(Boolean)
-            .join(' · '),
-          'badge'
-        ),
-        heading,
-        element('p', row.summary),
-        publisherAttribution(row.publisherDid)
-      );
-      card.append(artwork(), body);
-      grid.append(card);
-    }
+    for (const row of rows) grid.append(listingCard(row));
     section.append(grid);
     return section;
   }
@@ -383,17 +263,8 @@
     if (snapshot && !activeSnapshot()) render();
   });
   render();
-  fetch('/catalog-snapshot.json', { cache: 'no-store' })
-    .then(async (response) => {
-      if (!response.ok) throw new Error('Catalog unavailable');
-      const data = await response.json();
-      const timestamp = Date.parse(data.expiresAt);
-      if (
-        data.version !== 1 ||
-        !Array.isArray(data.listings) ||
-        !Number.isFinite(timestamp)
-      )
-        throw new Error('Invalid snapshot');
+  loadSnapshot()
+    .then(({ data, expiresAt: timestamp }) => {
       snapshot = data;
       expiresAt = timestamp;
       if (expiresAt > Date.now()) setTimeout(render, expiresAt - Date.now());

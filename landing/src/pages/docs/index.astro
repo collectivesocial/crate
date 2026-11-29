@@ -1,0 +1,80 @@
+---
+import DeveloperDocs from '../../layouts/DeveloperDocs.astro';
+import DocsSkillCard from '../../components/DocsSkillCard.astro';
+
+const steps = [
+  ['/docs/skills/#work-through-your-first-skill', 'Author your first Skill', 'Write the Skill and prepare its release locally.'],
+  ['/docs/apps/', 'Define an App', 'Add a website and tell agent hosts how to connect to the service.'],
+  ['/docs/spaces/', 'Plan access to Spaces', 'Use this when your workflow reads or writes private data.'],
+  ['/docs/catalog/', 'Review catalog records and release pins', 'Check how the listing, release, and package fit together before you publish.'],
+];
+const headings = [
+  { slug: 'start-building', text: 'Start building', depth: 2 },
+  { slug: 'what-you-can-use-today', text: 'What you can use today', depth: 2 },
+  { slug: 'install', text: 'Install in your agent host', depth: 3 },
+  { slug: 'before-you-publish', text: 'Before you publish', depth: 2 },
+];
+---
+
+<DeveloperDocs frontmatter={{ title: 'Develop for Crate' }} headings={headings}>
+  <p class="lead">Build software for people and their agents on AT Protocol. Start with a workflow, then pick the building block that fits.</p>
+  <div class="building-blocks">
+    <a class="panel" href="/docs/skills/">
+      <strong>Skill</strong>
+      <span>Teach an agent a task it can repeat, like turning notes into a weekly review.</span>
+    </a>
+    <a class="panel" href="/docs/apps/">
+      <strong>App</strong>
+      <span>Give people a website and agents the instructions and connections they need to take part.</span>
+    </a>
+  </div>
+
+  <h2 id="start-building">Start building</h2>
+  <p>Start with a Skill. Follow the other steps as your workflow needs them.</p>
+  <ol class="steps">
+    {steps.map(([href, title, description], index) => (
+      <li><a href={href}><span class="number" aria-hidden="true">{index + 1}</span><span><strong>{title}</strong><span class="step-description">{description}</span></span><span aria-hidden="true">›</span></a></li>
+    ))}
+  </ol>
+
+  <h2 id="what-you-can-use-today">What you can use today</h2>
+  <p>These two published Skills guide an agent through preparing a release for review.</p>
+  <div class="building-blocks">
+    <DocsSkillCard recordKey="3n3gaq2dmdxlt" title="Publish a Skill" />
+    <DocsSkillCard recordKey="3n3gg24kxdt3c" title="Publish an App" />
+  </div>
+  <div class="panel install">
+    <h3 id="install">Install in your agent host</h3>
+    <ol>
+      <li>Open the Skill listing and copy its install prompt or pinned link.</li>
+      <li>Give it to an agent host that supports Crate installs.</li>
+      <li>Have the host verify the exact release before installing it.</li>
+    </ol>
+  </div>
+
+  <h2 id="before-you-publish">Before you publish</h2>
+  <div class="building-blocks">
+    <div class="panel"><strong>Permissions are separate</strong><p>The account that owns the listing authorizes publication. Browser sign-in and private Space access have their own permissions.</p></div>
+    <div class="panel"><strong>Public Browse is curated</strong><p>Publishing a compatible record makes it available from your PDS. It appears in Crate Browse once it is included in the verified catalog.</p></div>
+  </div>
+  <p class="next"><a href="/docs/skills/">Next · Skills ›</a></p>
+</DeveloperDocs>
+
+<style>
+  .lead { font-size: 1.15rem; color: var(--muted); }
+  .building-blocks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+  .panel, .steps li { border: 1px solid var(--edge); border-radius: 14px; background: var(--paper); }
+  .panel { display: grid; gap: 0.35rem; padding: 1rem; }
+  .panel p, .panel h3 { margin: 0; }
+  a.panel { text-decoration: none; color: var(--ink); }
+  a.panel strong, .steps strong { color: var(--accent); }
+  a.panel:hover strong, .steps a:hover strong { text-decoration: underline; }
+  .steps { list-style: none; padding: 0; display: grid; gap: 0.6rem; }
+  .steps a { display: grid; align-items: center; grid-template-columns: auto 1fr auto; gap: 0.8rem; padding: 0.7rem; color: var(--ink); text-decoration: none; }
+  .step-description { display: block; color: var(--muted); }
+  .number { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; background: var(--art); color: var(--accent); font-weight: 700; }
+  .install { margin-top: 1rem; }
+  .install ol { margin: 0; padding-inline-start: 1.35rem; }
+  .next { text-align: end; margin-top: 2rem; }
+  @media (max-width: 600px) { .building-blocks { grid-template-columns: 1fr; } }
+</style>

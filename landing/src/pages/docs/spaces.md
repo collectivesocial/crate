@@ -1,6 +1,8 @@
 ---
 layout: ../../layouts/DeveloperDocs.astro
 title: Spaces and access
+skill: 3n3gqx2qampmi
+skillTitle: Create or Connect a Space
 ---
 
 Start with one concrete operation. In Planner, saving a weekly reflection needs a particular account, a particular notebook Space and permission to create a reflection. A cleanup tool that can delete a record serves a different purpose and needs its own authorization.

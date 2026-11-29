@@ -1,6 +1,8 @@
 ---
 layout: ../../layouts/DeveloperDocs.astro
 title: Skills
+skill: 3n3gaq2dmdxlt
+skillTitle: Publish a Skill
 ---
 
 A Skill teaches an agent a repeatable task. Write its `SKILL.md` for an agent starting in a fresh workspace. Describe when to use it, what inputs to collect, the steps to follow, what success looks like and how to resume if a step fails. Put stable instructions and supporting files in the package. Collect account choices and consent when the Skill runs.
