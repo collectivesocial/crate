@@ -1,5 +1,6 @@
 ---
 const directoryPage = Astro.url.pathname === '/directory/';
+const docsPage = Astro.url.pathname.startsWith('/docs/');
 const accountPage = Astro.url.pathname === '/account/';
 ---
 
@@ -15,6 +16,7 @@ const accountPage = Astro.url.pathname === '/account/';
       <a href="/#intro">Intro</a>
       <a href="/library/">Browse</a>
       <a href="/directory/" aria-current={directoryPage ? 'page' : undefined}>Directory</a>
+      <a href="/docs/" aria-current={docsPage ? 'location' : undefined}>Docs</a>
       <a href="/account/" aria-current={accountPage ? 'page' : undefined}>
         {accountPage ? 'Account' : 'Sign in'}
       </a>
