@@ -338,29 +338,20 @@
   function render() {
     const [route, query] = location.hash.slice(1).split('?');
     const [page, id] = route.split('/');
+    if (page === 'people') {
+      location.replace('/directory/');
+      return;
+    }
     view.replaceChildren();
-    document.querySelectorAll('nav a').forEach((item) => {
-      if (
-        item.pathname === library &&
-        item.hash === (page === 'people' ? '#people' : '')
-      )
-        item.setAttribute('aria-current', 'page');
-      else item.removeAttribute('aria-current');
-    });
+    document
+      .querySelector('nav a[href="/library/"]')
+      ?.setAttribute('aria-current', 'page');
     if (page === 'listing') {
       let uri;
       try {
         uri = decodeURIComponent(id);
       } catch {}
       detail(uri);
-    } else if (page === 'people') {
-      view.append(
-        element('h1', 'People'),
-        element(
-          'p',
-          'There are no verified public agent cards in the catalog yet.'
-        )
-      );
     } else if (page === 'install') {
       view.append(
         element('h1', 'Install a pinned release'),

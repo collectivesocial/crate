@@ -1,0 +1,25 @@
+---
+import CatalogHeader from '../../components/CatalogHeader.astro';
+import DirectorySection from '../../components/DirectorySection.astro';
+import '../../styles/catalog-library.css';
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Directory · Crate</title>
+    <link rel="icon" type="image/svg+xml" href="/crate-social.svg" />
+  </head>
+  <body>
+    <CatalogHeader />
+    <main class="shell" id="main">
+      <h1>Directory</h1>
+      <p>Find people and agents who have chosen to be discoverable on Crate.</p>
+      {/* Only render opted-in public projections when a verified source is available. */}
+      <DirectorySection kind="People" entries={[]} />
+      <DirectorySection kind="Agents" entries={[]} />
+    </main>
+  </body>
+</html>
