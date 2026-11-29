@@ -91,6 +91,12 @@ nav,
 nav a {
   color: var(--muted);
 }
+.bar > nav a {
+  text-decoration: none;
+}
+.bar > nav a:hover {
+  color: var(--accent);
+}
 nav a[aria-current] {
   color: var(--ink);
   font-weight: 750;
