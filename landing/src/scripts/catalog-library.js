@@ -59,6 +59,7 @@
     if (did === crateDid)
       return Promise.resolve({
         handle: 'crate.social',
+        displayName: 'Crate',
         avatar: '/crate-social.svg',
       });
     if (!publisherProfiles.has(did)) {
@@ -87,6 +88,10 @@
                 : null;
             return {
               handle: profile.handle,
+              displayName:
+                typeof profile.displayName === 'string'
+                  ? profile.displayName.trim()
+                  : '',
               avatar:
                 avatar?.origin === 'https://cdn.bsky.app' &&
                 !avatar.username &&
@@ -102,14 +107,20 @@
   }
 
   function publisherAttribution(did) {
-    const line = element('p', '', 'publisher muted');
+    const line = element('div', '', 'publisher');
     const avatar = element('span', '•', 'publisher-avatar');
     avatar.setAttribute('aria-hidden', 'true');
-    const name = element('span', 'Publisher profile unavailable');
-    line.append(avatar, name);
+    const identity = element('div', '', 'publisher-identity');
+    const name = element('strong');
+    name.hidden = true;
+    const handle = element('span', 'Publisher profile unavailable', 'muted');
+    identity.append(name, handle);
+    line.append(avatar, identity);
     void publisherProfile(did).then((profile) => {
       if (!profile) return;
-      name.textContent = 'Publisher @' + profile.handle;
+      name.textContent = profile.displayName;
+      name.hidden = !profile.displayName;
+      handle.textContent = '@' + profile.handle;
       avatar.textContent = profile.handle[0].toUpperCase();
       if (!profile.avatar) return;
       const image = element('img');

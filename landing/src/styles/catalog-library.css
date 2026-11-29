@@ -234,6 +234,14 @@ label {
   align-items: center;
   gap: 8px;
 }
+.publisher-identity {
+  min-width: 0;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.publisher-identity > :not([hidden]) {
+  display: block;
+}
 .publisher-avatar {
   display: grid;
   place-items: center;
