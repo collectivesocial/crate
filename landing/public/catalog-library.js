@@ -52,6 +52,79 @@
     return background;
   }
 
+  const crateDid = 'did:plc:z3gqvrsh4rlww5h4yht7sxhf';
+  const publisherProfiles = new Map();
+
+  function publisherProfile(did) {
+    if (did === crateDid)
+      return Promise.resolve({
+        handle: 'crate.social',
+        avatar: '/crate-social.svg',
+      });
+    if (!publisherProfiles.has(did)) {
+      const url = new URL(
+        'https://public.api.bsky.app/xrpc/app.bsky.actor.getProfile'
+      );
+      url.searchParams.set('actor', did);
+      publisherProfiles.set(
+        did,
+        fetch(url, { credentials: 'omit', signal: AbortSignal.timeout(5000) })
+          .then(async (response) => {
+            if (!response.ok) return null;
+            const profile = await response.json();
+            if (
+              profile.did !== did ||
+              typeof profile.handle !== 'string' ||
+              profile.handle.length > 253 ||
+              !/^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z](?:[a-z0-9-]{0,61}[a-z0-9])?$/i.test(
+                profile.handle
+              )
+            )
+              return null;
+            const avatar =
+              typeof profile.avatar === 'string' && URL.canParse(profile.avatar)
+                ? new URL(profile.avatar)
+                : null;
+            return {
+              handle: profile.handle,
+              avatar:
+                avatar?.origin === 'https://cdn.bsky.app' &&
+                !avatar.username &&
+                !avatar.password
+                  ? avatar.href
+                  : null,
+            };
+          })
+          .catch(() => null)
+      );
+    }
+    return publisherProfiles.get(did);
+  }
+
+  function publisherAttribution(did) {
+    const line = element('p', '', 'publisher muted');
+    const avatar = element('span', '•', 'publisher-avatar');
+    avatar.setAttribute('aria-hidden', 'true');
+    const name = element('span', 'Publisher profile unavailable');
+    line.append(avatar, name);
+    void publisherProfile(did).then((profile) => {
+      if (!profile) return;
+      name.textContent = 'Publisher @' + profile.handle;
+      avatar.textContent = profile.handle[0].toUpperCase();
+      if (!profile.avatar) return;
+      const image = element('img');
+      image.alt = '';
+      image.width = 32;
+      image.height = 32;
+      image.referrerPolicy = 'no-referrer';
+      image.addEventListener('load', () => avatar.replaceChildren(image), {
+        once: true,
+      });
+      image.src = profile.avatar;
+    });
+    return line;
+  }
+
   function activeSnapshot() {
     return snapshot && Date.now() < expiresAt;
   }
@@ -90,7 +163,7 @@
         ),
         heading,
         element('p', row.summary),
-        element('p', 'Publisher ' + row.publisherDid, 'muted')
+        publisherAttribution(row.publisherDid)
       );
       card.append(artwork(), body);
       grid.append(card);
@@ -165,7 +238,7 @@
       element('h1', row.title),
       element('p', row.summary),
       artwork(),
-      element('p', 'Publisher ' + row.publisherDid, 'muted')
+      publisherAttribution(row.publisherDid)
     );
     if (row.release) {
       const href = new URL(
