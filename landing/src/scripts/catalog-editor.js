@@ -91,12 +91,62 @@ export async function readCatalogListing(session, collection, rkey) {
   return record;
 }
 
+const previewSchema = appLexicon.defs.preview.properties;
+export const artworkTypes = previewSchema.image.accept;
+
+export function validateArtwork(file, alt) {
+  if (
+    !artworkTypes.includes(file.type) ||
+    file.size < 1 ||
+    file.size > previewSchema.image.maxSize
+  ) {
+    throw new Error('Choose a JPEG, PNG, or WebP image up to 2 MiB.');
+  }
+  const graphemes = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
+  if (
+    !alt.trim() ||
+    new TextEncoder().encode(alt).length > previewSchema.alt.maxLength ||
+    [...graphemes.segment(alt)].length > previewSchema.alt.maxGraphemes
+  ) {
+    throw new Error(
+      'Describe the image in up to 300 characters and 1200 UTF-8 bytes.'
+    );
+  }
+}
+
+async function uploadArtwork(session, file, alt) {
+  validateArtwork(file, alt);
+  const response = await session.fetchHandler(
+    '/xrpc/com.atproto.repo.uploadBlob',
+    {
+      method: 'POST',
+      headers: { 'content-type': file.type },
+      body: file,
+    }
+  );
+  if (!response.ok)
+    throw new Error(
+      'The PDS refused the image upload. Check your artwork permission and try again.'
+    );
+  const { blob } = await response.json();
+  if (
+    blob?.$type !== 'blob' ||
+    !/^bafkrei[a-z2-7]{52}$/.test(blob.ref?.$link) ||
+    blob.size !== file.size ||
+    blob.mimeType !== file.type
+  ) {
+    throw new Error('The PDS returned unexpected artwork metadata.');
+  }
+  return { image: blob, alt };
+}
+
 export async function updateCatalogListing(
   session,
   collection,
   rkey,
   original,
-  changes
+  changes,
+  artwork
 ) {
   const uri = listingUri(session, collection, rkey);
   if (
@@ -139,6 +189,8 @@ export async function updateCatalogListing(
       'Approve catalog editing for this listing type before saving.'
     );
   }
+  if (artwork)
+    record.preview = await uploadArtwork(session, artwork.file, artwork.alt);
   const response = await session.fetchHandler(
     '/xrpc/com.atproto.repo.putRecord',
     {

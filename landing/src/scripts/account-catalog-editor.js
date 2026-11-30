@@ -1,9 +1,11 @@
 import {
+  artworkTypes,
   canUpdateCatalogListing,
   editableCatalogFields,
   listCatalogListings,
   readCatalogListing,
   updateCatalogListing,
+  validateArtwork,
 } from './catalog-editor.js';
 
 import { catalogSignInScope } from './oauth-session.js';
@@ -20,6 +22,94 @@ const approval = document.getElementById('catalog-edit-approval');
 const pendingKey = 'crate.catalog.pending-edit';
 const consent = document.getElementById('catalog-edit-consent');
 const save = document.getElementById('catalog-edit-save');
+
+const artwork = document.getElementById('catalog-edit-artwork');
+const artworkFile = document.getElementById('catalog-artwork-file');
+const artworkAlt = document.getElementById('catalog-artwork-alt');
+const artworkPreview = document.getElementById('catalog-artwork-preview');
+const artworkConsent = document.getElementById('catalog-artwork-consent');
+const actions = document.getElementById('catalog-edit-actions');
+const previewLink = document.getElementById('catalog-edit-preview');
+function clearArtwork() {
+  artworkPreview.hidden = true;
+  artworkFile.value = '';
+}
+
+artworkFile.addEventListener('change', async () => {
+  artworkPreview.hidden = true;
+  const file = artworkFile.files[0];
+  if (!file || !artworkTypes.includes(file.type) || file.size > 2 * 1024 * 1024)
+    return;
+  try {
+    const image = await createImageBitmap(file);
+    try {
+      if (artworkFile.files[0] !== file) return;
+      const scale = Math.min(1, 640 / Math.max(image.width, image.height));
+      artworkPreview.width = Math.max(1, Math.round(image.width * scale));
+      artworkPreview.height = Math.max(1, Math.round(image.height * scale));
+      artworkPreview
+        .getContext('2d')
+        .drawImage(image, 0, 0, artworkPreview.width, artworkPreview.height);
+      artworkPreview.hidden = false;
+    } finally {
+      image.close();
+    }
+  } catch {
+    if (artworkFile.files[0] === file) {
+      status.textContent =
+        'This image could not be opened. Choose a different file.';
+      clearArtwork();
+    }
+  }
+});
+
+function renderFields(controls) {
+  const basics = controls.filter(({ name }) =>
+    ['title', 'category', 'summary'].includes(name)
+  );
+  const links = controls.filter(({ control }) => control.type === 'url');
+  const docs = controls.filter(({ name }) =>
+    ['lexiconDocs', 'mcpDocs', 'designBrief'].includes(name)
+  );
+  fields.replaceChildren();
+  for (const [title, group] of [
+    ['Basics', basics],
+    ['Links', links],
+    ['Docs', docs],
+  ]) {
+    if (!group.length) continue;
+    const section = document.createElement('fieldset');
+    const legend = document.createElement('legend');
+    legend.textContent = title;
+    section.append(legend);
+    if (title === 'Docs') {
+      const nav = document.createElement('div');
+      nav.className = 'editor-doc-tabs';
+      nav.setAttribute('aria-label', 'Markdown fields');
+      const buttons = group.map(({ name }, index) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = labels[name].replace(' (Markdown)', '');
+        button.addEventListener('click', () => selectDoc(index));
+        return button;
+      });
+      function selectDoc(index) {
+        group.forEach(({ label }, position) => {
+          label.hidden = position !== index;
+          buttons[position].setAttribute(
+            'aria-pressed',
+            String(position === index)
+          );
+        });
+      }
+      nav.append(...buttons);
+      section.append(nav);
+      selectDoc(0);
+    }
+    section.append(...group.map(({ label }) => label));
+    fields.append(section);
+  }
+}
 
 const labels = {
   title: 'Title',
@@ -44,6 +134,7 @@ export function showCatalogEditor(nextSession, oauthClient) {
   client = oauthClient;
   editor.hidden = !session;
   editing = null;
+  clearArtwork();
   form.hidden = true;
   list.replaceChildren();
   more.hidden = true;
@@ -76,6 +167,7 @@ async function loadListings(nextCursor) {
   const request = ++revision;
   const collection = select.value;
   editing = null;
+  clearArtwork();
   form.hidden = true;
   if (!nextCursor) list.replaceChildren();
   more.hidden = true;
@@ -88,6 +180,7 @@ async function loadListings(nextCursor) {
       const button = document.createElement('button');
       button.type = 'button';
       button.textContent = record.value.title;
+      button.dataset.listing = record.uri;
       button.addEventListener('click', () => {
         void openListing(collection, record.uri.split('/').at(-1));
       });
@@ -108,6 +201,7 @@ async function openListing(collection, rkey) {
   const request = ++revision;
   const current = session;
   editing = null;
+  clearArtwork();
   form.hidden = true;
   status.textContent = 'Loading listing…';
   try {
@@ -129,7 +223,23 @@ async function openListing(collection, rkey) {
       return { name: field.name, control, label };
     });
     title.textContent = 'Edit ' + original.value.title;
-    fields.replaceChildren(...controls.map(({ label }) => label));
+    renderFields(controls);
+    previewLink.href = '/library/#listing/' + encodeURIComponent(original.uri);
+    list.querySelectorAll('button').forEach((button) => {
+      button.setAttribute(
+        'aria-pressed',
+        String(button.dataset.listing === original.uri)
+      );
+    });
+    artworkAlt.value = original.value.preview?.alt ?? '';
+    artwork.hidden = !authorized;
+    actions.hidden = !authorized;
+    const uploadAllowed = scope
+      .split(/\s+/)
+      .some((grant) => grant.startsWith('blob?') || grant.startsWith('blob:'));
+    artworkConsent.hidden = uploadAllowed;
+    artworkFile.disabled = !uploadAllowed;
+    artworkAlt.disabled = !uploadAllowed;
     editing = { collection, rkey, original, controls };
     approval.hidden = authorized;
     fields.hidden = !authorized;
@@ -146,10 +256,19 @@ async function openListing(collection, rkey) {
 
 select.addEventListener('change', () => void loadListings());
 more.addEventListener('click', () => void loadListings(cursor));
-consent.addEventListener('click', async () => {
+document
+  .getElementById('catalog-edit-discard')
+  .addEventListener('click', () => {
+    if (editing) void openListing(editing.collection, editing.rkey);
+  });
+consent.addEventListener('click', requestConsent);
+artworkConsent.addEventListener('click', requestConsent);
+
+async function requestConsent(event) {
+  const button = event.currentTarget;
   if (!session || !editing) return;
   const request = revision;
-  consent.disabled = true;
+  button.disabled = true;
   status.textContent = 'Opening your account provider for approval…';
   try {
     const { collection, rkey } = editing;
@@ -168,11 +287,10 @@ consent.addEventListener('click', async () => {
       sessionStorage.removeItem(pendingKey);
     } catch {}
     if (request !== revision) return;
-    consent.disabled = false;
-    status.textContent =
-      'Could not request listing edit permission. Try again.';
+    button.disabled = false;
+    status.textContent = 'Could not request catalog permission. Try again.';
   }
-});
+}
 
 form.addEventListener('submit', async (event) => {
   event.preventDefault();
@@ -186,7 +304,9 @@ form.addEventListener('submit', async (event) => {
       )
       .map(({ name, control }) => [name, control.value || null])
   );
-  if (!Object.keys(changes).length) {
+  const file = artworkFile.files[0];
+  const alt = artworkAlt.value.trim();
+  if (!Object.keys(changes).length && !file) {
     status.textContent = 'No changes to save.';
     return;
   }
@@ -194,7 +314,15 @@ form.addEventListener('submit', async (event) => {
   save.disabled = true;
   status.textContent = 'Saving to your account…';
   try {
-    await updateCatalogListing(session, collection, rkey, original, changes);
+    if (file) validateArtwork(file, alt);
+    await updateCatalogListing(
+      session,
+      collection,
+      rkey,
+      original,
+      changes,
+      file ? { file, alt } : undefined
+    );
     if (request !== revision) return;
     await loadListings();
     if (request + 1 === revision) {

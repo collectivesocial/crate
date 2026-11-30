@@ -1,0 +1,178 @@
+.account-layout,
+.profile-layout,
+.skill-hero,
+.skill-panels {
+  display: grid;
+  gap: clamp(1rem, 3vw, 2.5rem);
+  align-items: start;
+}
+.account-layout {
+  grid-template-columns: minmax(14rem, 1fr) minmax(0, 3.2fr);
+}
+.profile-layout,
+.skill-panels {
+  grid-template-columns: minmax(0, 3fr) minmax(14rem, 1fr);
+}
+.skill-hero {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.75fr);
+  align-items: center;
+}
+.account-layout[hidden],
+.profile-layout[hidden],
+.skill-listing [hidden] {
+  display: none;
+}
+.account-sidebar,
+.account-listings,
+.account-edit,
+.profile-side .detail,
+.profile-banner {
+  border-radius: 1.25rem;
+}
+.account-edit,
+.profile-side .detail + .detail,
+.skill-panels,
+.public-profile {
+  margin-top: 1.25rem;
+}
+.account-page h1,
+.profile-banner h1,
+.skill-intro h1 {
+  font-size: clamp(2rem, 4vw, 3.65rem);
+  line-height: 1.05;
+  margin-block: 0.65rem;
+}
+.account-page #catalog-listings {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+.account-page button[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--art);
+}
+.editor-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.account-edit fieldset {
+  border: 0;
+  border-top: 1px solid var(--edge);
+  margin: 1rem 0;
+  padding: 0.5rem 0;
+  min-width: 0;
+}
+.account-edit legend {
+  padding-inline-end: 0.5rem;
+  color: var(--muted);
+  font-weight: 700;
+}
+.editor-doc-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+#catalog-artwork-preview {
+  max-width: 100%;
+  max-height: 12rem;
+  object-fit: contain;
+  border-radius: 0.75rem;
+}
+.profile-banner {
+  padding: 0;
+  overflow: hidden;
+  margin-bottom: 1.5rem;
+}
+.profile-cover {
+  background: var(--art);
+  min-height: clamp(5rem, 10vw, 9rem);
+}
+.profile-banner .profile-identity {
+  padding: 1.25rem clamp(1rem, 3vw, 2.25rem);
+}
+.profile-side .detail {
+  padding: 1.25rem;
+}
+.profile-side h2 {
+  margin-top: 0;
+}
+.skill-listing {
+  margin-block-start: 1.5rem;
+}
+.skill-intro .publisher {
+  margin-top: 1rem;
+}
+.skill-mark {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.skill-mark :is(.art, .listing-preview) {
+  width: 4.5rem;
+  height: 4.5rem;
+  min-height: 0;
+  border-radius: 0.9rem;
+  overflow: hidden;
+}
+.skill-mark img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.skill-prompt {
+  padding: clamp(1rem, 3vw, 1.75rem);
+  background: #201c49;
+  color: #f6f2ff;
+  border-radius: 1.5rem;
+  min-width: 0;
+}
+.skill-prompt h2 {
+  font-size: 1rem;
+  margin: 0 0 1rem;
+}
+.skill-prompt :is(pre, code) {
+  display: block;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: #2d275e;
+  padding: 1rem;
+  border-radius: 0.75rem;
+}
+.skill-record a {
+  display: block;
+  margin-block: 0.6rem;
+}
+.skill-listing textarea {
+  width: 100%;
+}
+@media (max-width: 760px) {
+  .account-layout,
+  .profile-layout,
+  .skill-hero,
+  .skill-panels {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.profile-banner #profile-initials:not([hidden]) {
+  display: grid;
+  place-items: center;
+  flex: 0 0 clamp(3.5rem, 7vw, 6rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--art);
+  color: var(--accent);
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+.account-edit :is(input, textarea) {
+  font-weight: 400;
+}
+.account-edit textarea {
+  min-height: 6rem;
+}

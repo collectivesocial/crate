@@ -108,18 +108,28 @@ import {
       return;
     }
     const isApp = row.kind === 'app';
-    const article = element('article', '', isApp ? 'app-listing' : 'detail');
+    const article = element(
+      'article',
+      '',
+      isApp ? 'app-listing' : 'skill-listing'
+    );
     const overview = isApp ? element('div', '', 'app-overview') : article;
+    const skillIntro = element('div', '', 'skill-intro');
+    const skillHero = element('div', '', 'skill-hero');
     if (isApp) {
       renderAppListing(article, overview, row, pinned);
     } else {
-      article.append(
-        element('p', 'Skill', 'badge'),
+      const identity = element('div', '', 'skill-mark');
+      identity.append(artwork(row.preview), element('p', 'Skill', 'badge'));
+      skillIntro.append(
+        identity,
         element('h1', row.title),
-        element('p', row.summary),
-        artwork(row.preview),
-        publisherAttribution(row.publisherDid)
+        element('p', row.summary)
       );
+      skillHero.append(skillIntro);
+      article.append(skillHero);
+      if (!row.release)
+        skillIntro.append(publisherAttribution(row.publisherDid));
     }
     if (row.release) {
       const href = new URL(
@@ -206,7 +216,7 @@ import {
       ]);
       const install = isApp
         ? element('section', '', 'app-panel app-install')
-        : overview;
+        : element('section', '', 'app-panel');
       if (isApp) {
         install.id = 'app-install';
         install.tabIndex = -1;
@@ -221,22 +231,52 @@ import {
             : 'Paste the install prompt into your agent, or copy the exact pinned link on its own.'
         )
       );
-      if (isApp) {
+      {
         const steps = element('ol');
         steps.append(
           element('li', 'Copy the install prompt or pinned link.'),
           element(
             'li',
-            'Give it to an agent host that supports Crate installs.'
+            isApp
+              ? 'Give it to an agent.'
+              : 'Give it to an agent host that supports Crate installs.'
           ),
           element(
             'li',
-            'Have the host verify the exact release before installing it.'
+            isApp
+              ? 'Have the agent verify the exact release before installing it.'
+              : 'Have the host verify the exact release before installing it.'
           )
         );
         install.append(steps);
       }
-      install.append(...copyControls);
+      if (isApp) {
+        install.append(...copyControls);
+      } else {
+        skillIntro.append(
+          ...copyControls,
+          publisherAttribution(row.publisherDid)
+        );
+        const promptPanel = element('section', '', 'skill-prompt');
+        promptPanel.append(
+          element('h2', 'Install prompt'),
+          element('pre', prompt),
+          element('code', href)
+        );
+        skillHero.append(promptPanel);
+        const record = element('aside', '', 'app-panel skill-record');
+        record.append(
+          element('h2', 'Catalog record'),
+          link('Verified catalog JSON', '/catalog-snapshot.json'),
+          link(
+            'Snapshot format and freshness',
+            '/docs/catalog/#read-the-catalog-snapshot'
+          )
+        );
+        const panels = element('div', '', 'skill-panels');
+        panels.append(install, record);
+        article.append(panels);
+      }
     }
     view.append(article);
   }

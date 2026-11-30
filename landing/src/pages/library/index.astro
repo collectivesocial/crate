@@ -2,6 +2,7 @@
 import CatalogHeader from '../../components/CatalogHeader.astro';
 import CatalogBrowse from '../../components/CatalogBrowse.astro';
 import '../../styles/catalog-library.css';
+import '../../styles/listing-design.css';
 import snapshot from '../../../public/catalog-snapshot.json';
 
 const listings = Date.now() < Date.parse(snapshot.expiresAt) ? snapshot.listings : [];
