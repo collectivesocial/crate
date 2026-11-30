@@ -188,7 +188,11 @@ test('uploads listing artwork before the revision-checked record update', async 
       fetchHandler: async (path, options) => {
         calls.push(path);
         if (path.endsWith('.uploadBlob')) {
-          assert.equal(options.body, file);
+          assert.deepEqual(
+            new Uint8Array(options.body),
+            new Uint8Array(await file.arrayBuffer())
+          );
+          assert.ok(options.signal instanceof AbortSignal);
           return Response.json({ blob });
         }
         const data = JSON.parse(options.body);
@@ -219,4 +223,34 @@ test('uploads listing artwork before the revision-checked record update', async 
       '/xrpc/com.atproto.repo.putRecord',
     ]);
   }
+});
+
+test('reports which write the PDS rejected and skips listing save after upload failure', async () => {
+  const calls = [];
+  const steps = [];
+  const session = {
+    sub,
+    getTokenInfo: async () => ({ scope: 'repo:' + collection }),
+    fetchHandler: async (path) => {
+      calls.push(path);
+      return Response.json({ error: 'BlobQuotaExceeded' }, { status: 413 });
+    },
+  };
+  await assert.rejects(
+    updateCatalogListing(
+      session,
+      collection,
+      rkey,
+      original,
+      {},
+      {
+        file: new Blob(['fixture'], { type: 'image/png' }),
+        alt: 'Artwork',
+      },
+      (step) => steps.push(step)
+    ),
+    /Image upload.*HTTP 413 BlobQuotaExceeded/
+  );
+  assert.deepEqual(calls, ['/xrpc/com.atproto.repo.uploadBlob']);
+  assert.deepEqual(steps, ['Uploading image to your account…']);
 });

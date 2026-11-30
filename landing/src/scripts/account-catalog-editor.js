@@ -21,6 +21,7 @@ const fields = document.getElementById('catalog-edit-fields');
 const approval = document.getElementById('catalog-edit-approval');
 const pendingKey = 'crate.catalog.pending-edit';
 const consent = document.getElementById('catalog-edit-consent');
+const saveStatus = document.getElementById('catalog-save-status');
 const save = document.getElementById('catalog-edit-save');
 
 const artwork = document.getElementById('catalog-edit-artwork');
@@ -246,6 +247,7 @@ async function openListing(collection, rkey) {
     consent.disabled = false;
     save.hidden = !authorized;
     save.disabled = false;
+    saveStatus.textContent = '';
     form.hidden = false;
     status.textContent = '';
     (authorized ? controls[0].control : consent).focus();
@@ -307,12 +309,12 @@ form.addEventListener('submit', async (event) => {
   const file = artworkFile.files[0];
   const alt = artworkAlt.value.trim();
   if (!Object.keys(changes).length && !file) {
-    status.textContent = 'No changes to save.';
+    saveStatus.textContent = 'No changes to save.';
     return;
   }
 
   save.disabled = true;
-  status.textContent = 'Saving to your account…';
+  saveStatus.textContent = 'Checking your changes…';
   try {
     if (file) validateArtwork(file, alt);
     await updateCatalogListing(
@@ -321,7 +323,10 @@ form.addEventListener('submit', async (event) => {
       rkey,
       original,
       changes,
-      file ? { file, alt } : undefined
+      file ? { file, alt } : undefined,
+      (message) => {
+        if (request === revision) saveStatus.textContent = message;
+      }
     );
     if (request !== revision) return;
     await loadListings();
@@ -331,7 +336,7 @@ form.addEventListener('submit', async (event) => {
     }
   } catch (error) {
     if (request !== revision) return;
-    status.textContent = error.message;
+    saveStatus.textContent = error.message;
     save.disabled = false;
   }
 });

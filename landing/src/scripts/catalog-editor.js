@@ -114,21 +114,61 @@ export function validateArtwork(file, alt) {
   }
 }
 
+async function postCatalogChange(session, method, contentType, body, stage) {
+  const signal = AbortSignal.timeout(30_000);
+  let response;
+  let result;
+  try {
+    response = await session.fetchHandler('/xrpc/com.atproto.repo.' + method, {
+      method: 'POST',
+      headers: { 'content-type': contentType },
+      body,
+      signal,
+    });
+    result = await response.json().catch(() => null);
+  } catch {
+    // A lost response does not prove that the write failed.
+  }
+  if (!response || signal.aborted) {
+    const reason = signal.aborted
+      ? 'timed out'
+      : 'lost its connection to the PDS';
+    throw new Error(
+      stage + ' ' + reason + '. Check the listing before retrying.'
+    );
+  }
+  if (!response.ok) {
+    if (result?.error === 'InvalidSwap') {
+      throw new Error(
+        'This listing changed. Reload it before applying your edits.'
+      );
+    }
+    const code =
+      typeof result?.error === 'string' &&
+      /^[A-Za-z][A-Za-z0-9]{0,79}$/.test(result.error)
+        ? ' ' + result.error
+        : '';
+    throw new Error(
+      stage + ' was rejected by the PDS (HTTP ' + response.status + code + ').'
+    );
+  }
+  if (!result)
+    throw new Error(
+      stage +
+        ' received an unreadable PDS response. Check the listing before retrying.'
+    );
+  return result;
+}
+
 async function uploadArtwork(session, file, alt) {
   validateArtwork(file, alt);
-  const response = await session.fetchHandler(
-    '/xrpc/com.atproto.repo.uploadBlob',
-    {
-      method: 'POST',
-      headers: { 'content-type': file.type },
-      body: file,
-    }
+  const { blob } = await postCatalogChange(
+    session,
+    'uploadBlob',
+    file.type,
+    await file.arrayBuffer(),
+    'Image upload'
   );
-  if (!response.ok)
-    throw new Error(
-      'The PDS refused the image upload. Check your artwork permission and try again.'
-    );
-  const { blob } = await response.json();
   if (
     blob?.$type !== 'blob' ||
     !/^bafkrei[a-z2-7]{52}$/.test(blob.ref?.$link) ||
@@ -146,7 +186,8 @@ export async function updateCatalogListing(
   rkey,
   original,
   changes,
-  artwork
+  artwork,
+  onProgress = () => {}
 ) {
   const uri = listingUri(session, collection, rkey);
   if (
@@ -189,30 +230,26 @@ export async function updateCatalogListing(
       'Approve catalog editing for this listing type before saving.'
     );
   }
-  if (artwork)
+  if (artwork) {
+    onProgress('Uploading image to your account…');
     record.preview = await uploadArtwork(session, artwork.file, artwork.alt);
-  const response = await session.fetchHandler(
-    '/xrpc/com.atproto.repo.putRecord',
-    {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({
-        repo: session.sub,
-        collection,
-        rkey,
-        record,
-        swapRecord: original.cid,
-        validate: true,
-      }),
-    }
-  );
-  const result = await response.json();
-  if (result.error === 'InvalidSwap') {
-    throw new Error(
-      'This listing changed. Reload it before applying your edits.'
-    );
   }
-  if (!response.ok || result.uri !== uri || !result.cid) {
+  onProgress('Saving the public listing…');
+  const result = await postCatalogChange(
+    session,
+    'putRecord',
+    'application/json',
+    JSON.stringify({
+      repo: session.sub,
+      collection,
+      rkey,
+      record,
+      swapRecord: original.cid,
+      validate: true,
+    }),
+    'Listing save'
+  );
+  if (result.uri !== uri || !result.cid) {
     throw new Error(
       'The PDS did not confirm the update. Reload to check the current listing.'
     );
