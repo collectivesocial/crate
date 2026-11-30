@@ -1,4 +1,5 @@
 import {
+  artworkTypes,
   canUpdateCatalogListing,
   editableCatalogFields,
   listCatalogListings,
@@ -29,23 +30,37 @@ const artworkPreview = document.getElementById('catalog-artwork-preview');
 const artworkConsent = document.getElementById('catalog-artwork-consent');
 const actions = document.getElementById('catalog-edit-actions');
 const previewLink = document.getElementById('catalog-edit-preview');
-let imageUrl;
-
 function clearArtwork() {
-  if (imageUrl) URL.revokeObjectURL(imageUrl);
-  imageUrl = undefined;
   artworkPreview.hidden = true;
-  artworkPreview.removeAttribute('src');
   artworkFile.value = '';
 }
 
-artworkFile.addEventListener('change', () => {
-  if (imageUrl) URL.revokeObjectURL(imageUrl);
+artworkFile.addEventListener('change', async () => {
+  artworkPreview.hidden = true;
   const file = artworkFile.files[0];
-  imageUrl = file ? URL.createObjectURL(file) : undefined;
-  artworkPreview.hidden = !imageUrl;
-  if (imageUrl) artworkPreview.src = imageUrl;
-  else artworkPreview.removeAttribute('src');
+  if (!file || !artworkTypes.includes(file.type) || file.size > 2 * 1024 * 1024)
+    return;
+  try {
+    const image = await createImageBitmap(file);
+    try {
+      if (artworkFile.files[0] !== file) return;
+      const scale = Math.min(1, 640 / Math.max(image.width, image.height));
+      artworkPreview.width = Math.max(1, Math.round(image.width * scale));
+      artworkPreview.height = Math.max(1, Math.round(image.height * scale));
+      artworkPreview
+        .getContext('2d')
+        .drawImage(image, 0, 0, artworkPreview.width, artworkPreview.height);
+      artworkPreview.hidden = false;
+    } finally {
+      image.close();
+    }
+  } catch {
+    if (artworkFile.files[0] === file) {
+      status.textContent =
+        'This image could not be opened. Choose a different file.';
+      clearArtwork();
+    }
+  }
 });
 
 function renderFields(controls) {
