@@ -197,6 +197,7 @@ test('uploads listing artwork before the revision-checked record update', async 
         }
         const data = JSON.parse(options.body);
         assert.equal(data.swapRecord, original.cid);
+        assert.equal(Object.hasOwn(data, 'validate'), false);
         assert.deepEqual(data.record.preview, { image: blob, alt: 'Artwork' });
         assert.deepEqual(
           data.record.recommendedRelease,

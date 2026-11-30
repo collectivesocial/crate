@@ -245,7 +245,7 @@ export async function updateCatalogListing(
       rkey,
       record,
       swapRecord: original.cid,
-      validate: true,
+      // Default to validating when the PDS can resolve the listing Lexicon.
     }),
     'Listing save'
   );
