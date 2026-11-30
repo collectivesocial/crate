@@ -36,25 +36,63 @@ function clearArtwork() {
   artworkFile.value = '';
 }
 
+async function drawArtwork(blob, isCurrent) {
+  const image = await createImageBitmap(blob);
+  try {
+    if (!isCurrent()) return;
+    const scale = Math.min(1, 640 / Math.max(image.width, image.height));
+    artworkPreview.width = Math.max(1, Math.round(image.width * scale));
+    artworkPreview.height = Math.max(1, Math.round(image.height * scale));
+    artworkPreview
+      .getContext('2d')
+      .drawImage(image, 0, 0, artworkPreview.width, artworkPreview.height);
+    artworkPreview.hidden = false;
+  } finally {
+    image.close();
+  }
+}
+
+async function showSavedArtwork(current, preview, request) {
+  const image = preview?.image;
+  const cid = image?.ref?.$link;
+  if (
+    image?.$type !== 'blob' ||
+    !/^bafkrei[a-h][a-z2-7]{50}[aeimquy4]$/.test(cid) ||
+    !artworkTypes.includes(image.mimeType) ||
+    !Number.isSafeInteger(image.size) ||
+    image.size < 1 ||
+    image.size > 2 * 1024 * 1024
+  )
+    return;
+  const isCurrent = () => request === revision && !artworkFile.files.length;
+  try {
+    const params = new URLSearchParams({ did: current.sub, cid });
+    const response = await current.fetchHandler(
+      '/xrpc/com.atproto.sync.getBlob?' + params,
+      {
+        signal: AbortSignal.timeout(5000),
+      }
+    );
+    if (!response.ok || !isCurrent()) return;
+    const blob = await response.blob();
+    if (blob.type !== image.mimeType || blob.size !== image.size) return;
+    await drawArtwork(blob, isCurrent);
+  } catch {
+    // The saved listing is still editable when its image cannot be loaded.
+  }
+}
+
 artworkFile.addEventListener('change', async () => {
   artworkPreview.hidden = true;
   const file = artworkFile.files[0];
-  if (!file || !artworkTypes.includes(file.type) || file.size > 2 * 1024 * 1024)
+  if (!file) {
+    if (editing)
+      void showSavedArtwork(session, editing.original.value.preview, revision);
     return;
+  }
+  if (!artworkTypes.includes(file.type) || file.size > 2 * 1024 * 1024) return;
   try {
-    const image = await createImageBitmap(file);
-    try {
-      if (artworkFile.files[0] !== file) return;
-      const scale = Math.min(1, 640 / Math.max(image.width, image.height));
-      artworkPreview.width = Math.max(1, Math.round(image.width * scale));
-      artworkPreview.height = Math.max(1, Math.round(image.height * scale));
-      artworkPreview
-        .getContext('2d')
-        .drawImage(image, 0, 0, artworkPreview.width, artworkPreview.height);
-      artworkPreview.hidden = false;
-    } finally {
-      image.close();
-    }
+    await drawArtwork(file, () => artworkFile.files[0] === file);
   } catch {
     if (artworkFile.files[0] === file) {
       status.textContent =
@@ -251,6 +289,8 @@ async function openListing(collection, rkey) {
     form.hidden = false;
     status.textContent = '';
     (authorized ? controls[0].control : consent).focus();
+    if (authorized)
+      void showSavedArtwork(current, original.value.preview, request);
   } catch (error) {
     if (request === revision) status.textContent = error.message;
   }
