@@ -11,7 +11,19 @@ export function link(label, href) {
   return node;
 }
 
-export function artwork() {
+export function artwork(preview) {
+  if (
+    preview?.alt &&
+    /^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/]+=*$/.test(preview.src)
+  ) {
+    const figure = element('div', '', 'listing-preview');
+    const image = element('img');
+    image.src = preview.src;
+    image.alt = preview.alt;
+    image.loading = 'lazy';
+    figure.append(image);
+    return figure;
+  }
   const background = element('div', '', 'art');
   const icon = element('img');
   icon.src = '/crate-social.svg';
@@ -129,7 +141,7 @@ export function listingCard(row) {
     element('p', row.summary),
     publisherAttribution(row.publisherDid)
   );
-  card.append(artwork(), body);
+  card.append(artwork(row.preview), body);
   return card;
 }
 

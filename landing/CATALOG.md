@@ -43,3 +43,23 @@ The moderation view is at `/admin/`. It uses the existing Crate API OAuth client
 Before enabling the site view, apply API migration `002_catalog_removals` using the existing migration command. Set the Pages repository variable `PUBLIC_CATALOG_API_ORIGIN` to the exact HTTPS API origin. Without those settings, the site leaves the admin view disabled and retains the existing curated snapshot behavior. The admin can remove an App or Skill by its listing AT URI and must give a reason. Restore removes the exclusion. Reasons, administrative identity and timestamps are visible through the authenticated admin API. Only excluded listing URIs are public.
 
 When configured, the Pages exporter includes every verified App and Skill it can project from configured repositories, then applies removals. It currently reads the Crate publishing repository. Discovery of external publishers needs a separate ingestion source. Moderation takes effect on the next successful scheduled or manually triggered Pages refresh. If the removal source is unavailable, refresh fails and the last deployed snapshot retains its normal expiry. Removal affects Crate discovery and does not modify the publisher’s record or revoke previously shared release pins.
+
+## Agent Planner listing
+
+`catalog-drafts/agent-planner.json` is an unpublished listing for
+`@brittanyellich.com` (`did:plc:4hodhjl2kposuchzvpiviwps`). It includes
+the web and MCP links, the Planner Lexicon links, the connector documentation,
+and the reusable design brief. Add artwork as an uploaded public blob with alt
+text when a screenshot is ready. Add store links when there are live store
+listings.
+
+Publish the additive changes in
+`../lexicons/social/crate/catalog/app.json` through the existing
+`crate.social` schema authority. Publish the App listing and matching release
+under the Planner publisher's own account. Set the Pages repository variable
+`PLANNER_CATALOG_LISTING` to the exact new listing AT URI once verified.
+The exporter indexes the verified publisher repository on
+`https://pds.crate.social` and includes only that approved listing from it.
+The install prompt appears when the publisher's signed recommendation resolves
+to a release in that same repository and the release points back to the listing.
+Private app data and access grants stay in the app's Space.

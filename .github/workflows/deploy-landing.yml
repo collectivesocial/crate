@@ -22,6 +22,7 @@ concurrency:
 jobs:
   build:
     env:
+      PLANNER_CATALOG_LISTING: ${{ vars.PLANNER_CATALOG_LISTING }}
       PUBLIC_CATALOG_API_ORIGIN: ${{ vars.PUBLIC_CATALOG_API_ORIGIN }}
     runs-on: ubuntu-latest
     steps:

@@ -1,3 +1,4 @@
+import { micromark } from 'micromark';
 import {
   artwork,
   element,
@@ -111,9 +112,40 @@ import {
       element('p', row.kind === 'app' ? 'App' : 'Skill', 'badge'),
       element('h1', row.title),
       element('p', row.summary),
-      artwork(),
+      artwork(row.preview),
       publisherAttribution(row.publisherDid)
     );
+    if (row.kind === 'app') {
+      const links = element('div', '', 'install-actions');
+      for (const [label, value] of [
+        ['Open app', row.appViewUrl],
+        ['MCP endpoint', row.mcpUrl],
+        ['App Store', row.appleStoreUrl],
+        ['Google Play', row.googlePlayUrl],
+      ]) {
+        if (!URL.canParse(value)) continue;
+        const url = new URL(value);
+        if (url.protocol === 'https:' && !url.username && !url.password) {
+          links.append(link(label, url.href));
+        }
+      }
+      if (links.childElementCount) article.append(links);
+      for (const [title, markdown] of [
+        ['Lexicon documentation', row.lexiconDocs],
+        ['MCP documentation', row.mcpDocs],
+        ['Design brief', row.designBrief],
+      ]) {
+        if (typeof markdown !== 'string' || !markdown.trim()) continue;
+        const section = element('details', '', 'listing-docs');
+        const content = document.createElement('template');
+        content.innerHTML = micromark(markdown);
+        content.content
+          .querySelectorAll('img')
+          .forEach((image) => image.remove());
+        section.append(element('summary', title), content.content);
+        article.append(section);
+      }
+    }
     if (row.release) {
       const href = new URL(
         '/library#install/' +
