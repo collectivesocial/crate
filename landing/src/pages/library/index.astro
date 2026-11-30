@@ -2,6 +2,10 @@
 import CatalogHeader from '../../components/CatalogHeader.astro';
 import CatalogBrowse from '../../components/CatalogBrowse.astro';
 import '../../styles/catalog-library.css';
+import snapshot from '../../../public/catalog-snapshot.json';
+
+const listings = Date.now() < Date.parse(snapshot.expiresAt) ? snapshot.listings : [];
+
 ---
 
 <!doctype html>
@@ -18,11 +22,33 @@ import '../../styles/catalog-library.css';
   <body>
     <CatalogHeader />
     <main class="shell" id="main">
-      <div id="view"></div>
+      <div id="view">
+        <h1>Browse Apps and Skills</h1>
+        <p>Crate is a catalog of AT Protocol Apps and agent Skills.</p>
+        {listings.length > 0 && (
+          <section aria-label="Catalog snapshot">
+            <p>Catalog as of <time datetime={snapshot.observedAt}>{snapshot.observedAt}</time>. Open a listing to check current availability.</p>
+            {['app', 'skill'].map((kind) => (
+              <section>
+                <h2>{kind === 'app' ? 'Apps' : 'Skills'}</h2>
+                <ul>
+                  {listings.filter((row) => row.kind === kind).map((row) => (
+                    <li>
+                      <a href={`/library/#listing/${encodeURIComponent(row.uri)}`}>{row.title}</a>
+                      <p>{row.summary}</p>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ))}
+          </section>
+        )}
+      </div>
+      <p><a href="/catalog-snapshot.json">Verified catalog JSON</a> · <a href="/docs/catalog/#read-the-catalog-snapshot">Snapshot format and freshness</a></p>
       <p id="snapshot-status" class="muted" role="status">
-        Loading verified listings…
+        {listings.length ? null : "No current listings are available in this build."}
       </p>
-      <noscript>Enable JavaScript to browse verified listings.</noscript>
+      <noscript>Enable JavaScript to search and open interactive listing details.</noscript>
     </main>
     <CatalogBrowse />
   </body>

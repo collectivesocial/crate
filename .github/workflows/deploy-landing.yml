@@ -37,13 +37,13 @@ jobs:
       - name: Install dependencies
         run: npm ci --prefix landing
 
-      - name: Build
-        run: npm run build --prefix landing
-
       - name: Refresh verified catalog
         run: |
           node landing/scripts/export-catalog-snapshot.mjs > "$RUNNER_TEMP/catalog-snapshot.json"
-          cp "$RUNNER_TEMP/catalog-snapshot.json" landing/dist/catalog-snapshot.json
+          cp "$RUNNER_TEMP/catalog-snapshot.json" landing/public/catalog-snapshot.json
+
+      - name: Build
+        run: npm run build --prefix landing
 
       - uses: actions/upload-pages-artifact@v3
         with:
