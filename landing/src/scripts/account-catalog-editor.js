@@ -14,6 +14,8 @@ const more = document.getElementById('catalog-more');
 const form = document.getElementById('catalog-edit-form');
 const title = document.getElementById('catalog-edit-title');
 const fields = document.getElementById('catalog-edit-fields');
+const approval = document.getElementById('catalog-edit-approval');
+const pendingKey = 'crate.catalog.pending-edit';
 const consent = document.getElementById('catalog-edit-consent');
 const save = document.getElementById('catalog-edit-save');
 
@@ -45,7 +47,27 @@ export function showCatalogEditor(nextSession, oauthClient) {
   more.hidden = true;
   status.textContent = '';
   revision += 1;
-  if (session) void loadListings();
+  if (session) void resumeListing();
+}
+
+async function resumeListing() {
+  const current = session;
+  let pending;
+  try {
+    pending = JSON.parse(sessionStorage.getItem(pendingKey));
+    sessionStorage.removeItem(pendingKey);
+  } catch {}
+  const resume =
+    pending?.did === current.sub &&
+    Array.from(select.options).some(
+      ({ value }) => value === pending.collection
+    );
+  if (resume) select.value = pending.collection;
+  const next = revision + 1;
+  await loadListings();
+  if (resume && session === current && revision === next) {
+    await openListing(pending.collection, pending.rkey);
+  }
 }
 
 async function loadListings(nextCursor) {
@@ -107,7 +129,8 @@ async function openListing(collection, rkey) {
     title.textContent = 'Edit ' + original.value.title;
     fields.replaceChildren(...controls.map(({ label }) => label));
     editing = { collection, rkey, original, controls };
-    consent.hidden = authorized;
+    approval.hidden = authorized;
+    fields.hidden = !authorized;
     consent.disabled = false;
     save.hidden = !authorized;
     save.disabled = false;
@@ -127,12 +150,22 @@ consent.addEventListener('click', async () => {
   consent.disabled = true;
   status.textContent = 'Opening your account provider for approval…';
   try {
-    const scope = 'atproto ' + catalogEditScope(editing.collection);
+    const { collection, rkey } = editing;
+    try {
+      sessionStorage.setItem(
+        pendingKey,
+        JSON.stringify({ did: session.sub, collection, rkey })
+      );
+    } catch {}
+    const scope = 'atproto ' + catalogEditScope(collection);
     await client.signInRedirect(session.sub, {
       scope,
       signal: AbortSignal.timeout(20000),
     });
   } catch {
+    try {
+      sessionStorage.removeItem(pendingKey);
+    } catch {}
     if (request !== revision) return;
     consent.disabled = false;
     status.textContent =
