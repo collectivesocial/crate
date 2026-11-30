@@ -1,0 +1,66 @@
+---
+import CatalogHeader from '../../components/CatalogHeader.astro';
+import '../../styles/catalog-library.css';
+
+const apiOrigin = import.meta.env.PUBLIC_CATALOG_API_ORIGIN;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Catalog moderation · Crate</title>
+    <link rel="icon" type="image/svg+xml" href="/crate-social.svg" />
+  </head>
+  <body>
+    <CatalogHeader />
+    <main class="shell">
+      <h1>Catalog moderation</h1>
+      {apiOrigin ? (
+        <div id="catalog-admin" data-api-origin={apiOrigin}>
+          <p id="moderation-status" role="status">Checking admin access…</p>
+          <form id="moderation-login" class="detail stack" hidden method="get">
+            <input type="hidden" name="destination" value="catalog-admin" />
+            <label for="admin-handle">Administrator AT Protocol handle</label>
+            <input id="admin-handle" name="handle" required autocomplete="username" />
+            <button class="primary" type="submit">Sign in to the Crate API</button>
+          </form>
+          <div id="moderation-tools" hidden>
+            <p>Changes apply at the next successful catalog refresh. They affect discovery on Crate.</p>
+            <form id="remove-listing" class="detail stack">
+              <h2>Remove a listing</h2>
+              <label for="listing-uri">Listing AT URI</label>
+              <input id="listing-uri" name="uri" required maxlength="512" list="verified-listings" />
+              <datalist id="verified-listings"></datalist>
+              <label for="removal-reason">Reason</label>
+              <textarea id="removal-reason" name="reason" required maxlength="500"></textarea>
+              <button type="submit" class="primary">Remove from catalog</button>
+            </form>
+            <section aria-labelledby="removed-title">
+              <h2 id="removed-title">Removed listings</h2>
+              <ul id="removed-list"></ul>
+            </section>
+          </div>
+        </div>
+      ) : <p>Catalog moderation is unavailable on this site.</p>}
+    </main>
+    <script>
+      import '../../scripts/catalog-admin.js';
+    </script>
+  </body>
+</html>
+
+<style>
+  #removed-list {
+    padding-inline-start: 1.5rem;
+    overflow-wrap: anywhere;
+  }
+  #removed-list li {
+    margin-block: 1rem;
+  }
+  #moderation-login[hidden] {
+    display: none;
+  }
+</style>

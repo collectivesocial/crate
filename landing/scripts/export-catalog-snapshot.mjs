@@ -796,22 +796,54 @@ var schemas2 = await catalog.readSchemas();
 if (schemas2.some((schema) => schema.authorityDid !== did))
   throw new Error('Unexpected Lexicon authority.');
 var index = await catalog.index();
-var listings = await Promise.all(
-  approvedListings.map(async (uri) => {
-    const row = await index.get(uri);
-    if (!row) return null;
-    const { publisherDid, title, summary, category, createdAt, kind, release } =
-      row;
-    return {
-      uri,
-      publisherDid,
-      title,
-      summary,
-      category,
-      createdAt,
-      kind,
-      ...(release && { release }),
-    };
+const moderationOrigin = process.env.PUBLIC_CATALOG_API_ORIGIN;
+let candidates;
+if (moderationOrigin) {
+  const origin = new URL(moderationOrigin);
+  if (
+    origin.protocol !== 'https:' &&
+    !(origin.protocol === 'http:' && origin.hostname === '127.0.0.1')
+  )
+    throw new Error('Invalid catalog API origin.');
+  if (origin.origin !== moderationOrigin)
+    throw new Error('Expected an exact catalog API origin.');
+  const response = await fetch(new URL('/api/catalog/removals', origin), {
+    redirect: 'error',
+    signal: AbortSignal.timeout(5000),
+  });
+  if (!response.ok) throw new Error('Catalog removal list unavailable.');
+  const { removed } = await response.json();
+  if (
+    !Array.isArray(removed) ||
+    !removed.every((uri) => typeof uri === 'string')
+  )
+    throw new Error('Invalid catalog removal list.');
+  const blocked = new Set(removed);
+  candidates = (await index.search()).filter((row) => !blocked.has(row.uri));
+} else {
+  candidates = (
+    await Promise.all(approvedListings.map((uri) => index.get(uri)))
+  ).filter(Boolean);
+}
+const listings = candidates.map(
+  ({
+    uri,
+    publisherDid,
+    title,
+    summary,
+    category,
+    createdAt,
+    kind,
+    release,
+  }) => ({
+    uri,
+    publisherDid,
+    title,
+    summary,
+    category,
+    createdAt,
+    kind,
+    ...(release && { release }),
   })
 );
 var observedAt = /* @__PURE__ */ new Date();
@@ -826,7 +858,7 @@ console.log(
       schemas: Object.fromEntries(
         schemas2.map((schema) => [schema.schema.id, schema.cid])
       ),
-      listings: listings.filter(Boolean),
+      listings,
     },
     null,
     2
