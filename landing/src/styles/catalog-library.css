@@ -436,3 +436,70 @@ label {
 .app-pin {
   overflow-wrap: anywhere;
 }
+
+#header-navigation {
+  flex: 1;
+}
+#header-navigation #theme {
+  margin-inline-start: auto;
+}
+.header-theme-label,
+#header-menu-toggle {
+  display: none;
+}
+#header-account[data-signed-in] {
+  width: 44px;
+  padding: 3px;
+  justify-content: center;
+}
+#header-account[data-signed-in] img {
+  width: 34px;
+  height: 34px;
+  object-fit: cover;
+}
+@media (max-width: 760px) {
+  .bar:has(#header-menu-toggle:not([hidden])) {
+    position: relative;
+  }
+  #header-menu-toggle:not([hidden]) {
+    display: inline-grid;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    place-items: center;
+  }
+  .bar:has(#header-menu-toggle:not([hidden])) #header-navigation {
+    position: absolute;
+    z-index: 10;
+    top: 100%;
+    inset-inline-end: 0;
+    width: min(16rem, 100%);
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    padding: 0.5rem;
+    border: 1px solid var(--edge);
+    border-radius: 12px;
+    background: var(--paper);
+  }
+  .bar:has(#header-menu-toggle:not([hidden]))
+    #header-navigation:not([data-open]) {
+    display: none;
+  }
+  #header-navigation a {
+    padding: 0.65rem 0.75rem;
+  }
+  #header-navigation #theme:not([hidden]) {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    width: 100%;
+    padding: 0.55rem 0.75rem;
+  }
+  #header-navigation #theme svg {
+    margin: 0;
+  }
+  #header-navigation .header-theme-label {
+    display: inline;
+  }
+}
