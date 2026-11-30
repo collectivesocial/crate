@@ -72,6 +72,13 @@ export function createCatalogModerationRouter(ctx: AppContext) {
   );
 
   router.get(
+    path + '/access',
+    handler(async (req, res) => {
+      if (await requireAdmin(req, res)) res.status(204).end();
+    })
+  );
+
+  router.get(
     path,
     handler(async (req, res) => {
       if (!(await requireAdmin(req, res))) return;

@@ -67,6 +67,19 @@ test('only an authenticated admin can remove and restore; public reads omit reas
     };
     const body = JSON.stringify({ uri, reason: ' Misleading listing ' });
     expect((await fetch(moderation)).status).toBe(401);
+    const access = moderation + '/access';
+    expect((await fetch(access)).status).toBe(401);
+    expect(
+      (
+        await fetch(access, {
+          headers: { 'test-did': 'did:web:other.example' },
+        })
+      ).status
+    ).toBe(403);
+    const approved = await fetch(access, { headers });
+    expect(approved.status).toBe(204);
+    expect(approved.headers.get('cache-control')).toBe('private, no-store');
+
     expect(
       (
         await fetch(moderation, {
