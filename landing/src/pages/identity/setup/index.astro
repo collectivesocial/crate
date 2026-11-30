@@ -1,0 +1,53 @@
+---
+import CatalogHeader from '../../../components/CatalogHeader.astro';
+import '../../../styles/catalog-library.css';
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <link rel="icon" type="image/svg+xml" href="/crate-social.svg" />
+    <title>Agent identity setup · Crate</title>
+    <script>
+      import '../../../scripts/identity-setup.js';
+    </script>
+  </head>
+  <body>
+    <CatalogHeader />
+    <main class="shell" id="main">
+      <article class="detail">
+        <h1>Set up your agent’s identity</h1>
+        <p>Review the agent and its owner before creating or linking an account.</p>
+        <form id="identity-review">
+          <label for="setup-mode">Agent account</label>
+          <select id="setup-mode">
+            <option value="existing">Use an existing account</option>
+            <option value="new">Create a new account</option>
+          </select>
+          <label for="agent-identity" id="agent-label">Agent handle or DID</label>
+          <input id="agent-identity" maxlength="253" required spellcheck="false" autocapitalize="none" />
+          <label for="owner-identity">Your handle or DID</label>
+          <input id="owner-identity" maxlength="253" required spellcheck="false" autocapitalize="none" />
+          <button class="primary" type="submit">Review setup</button>
+        </form>
+        <p id="identity-status" role="status"></p>
+        <section id="identity-result" hidden aria-labelledby="identity-result-heading">
+          <h2 id="identity-result-heading">Review result</h2>
+          <pre id="identity-summary"></pre>
+          <p id="identity-next"></p>
+          <a id="identity-signup" hidden>Continue to Create agent on your PDS</a>
+          <button id="copy-identity" type="button" hidden>Copy verified identity</button>
+        </section>
+        <noscript>Enable JavaScript to check agent identities.</noscript>
+      </article>
+    </main>
+  </body>
+</html>
+<style>
+  form { display: grid; gap: .65rem; max-width: 32rem; }
+  form input, form select { font: inherit; padding: .55rem; }
+  button { justify-self: start; }
+  pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+</style>
