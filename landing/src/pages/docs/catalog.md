@@ -22,3 +22,9 @@ The published catalog schemas are available as AT Protocol records.
 | Package resource   | A declared file that the host verifies against the release before use.                            |
 
 Verify each dependency against the publisher in its own release URI. Changing a listing’s artwork or choosing an older recommendation does not change the bytes identified by an existing pin. The live catalog refreshes a curated set of records. A compatible record published elsewhere can exist before it is discoverable in Crate Browse.
+
+## Read the catalog snapshot
+
+Fetch the [verified catalog JSON](/catalog-snapshot.json) to search listings without JavaScript. Version 1 includes `listings`, the schema pins in `schemas`, and the verification window in `observedAt` and `expiresAt`. Treat expired snapshots as unavailable for installation and fetch again. A snapshot reflects Crate’s indexed publishers and moderation state at verification time.
+
+Each listing has a stable AT URI and may include a recommended release as a `release.uri` and `release.cid` pair. Use both values to verify the exact release before installation. Check the current signed records when withdrawal or changed recommendations matter.
