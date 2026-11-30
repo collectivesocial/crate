@@ -118,6 +118,7 @@ function normalizeEvent(
     const length = encoder.encode(value).length;
     if (length < (rule.minLength ?? 0) || length > (rule.maxLength ?? Infinity))
       return null;
+    if (rule.format === 'uri' && !httpsUrl(value)) return null;
     if (
       rule.format === 'datetime' &&
       (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.test(
@@ -136,8 +137,32 @@ function normalizeEvent(
     summary,
     category,
     createdAt,
+    ...(collection === app_default.id &&
+      Object.fromEntries(
+        [
+          'mcpUrl',
+          'appViewUrl',
+          'appleStoreUrl',
+          'googlePlayUrl',
+          'lexiconDocs',
+          'mcpDocs',
+          'designBrief',
+        ]
+          .filter(
+            (key) =>
+              Object.hasOwn(schema.defs.main.record.properties, key) &&
+              record[key]
+          )
+          .map((key) => [key, record[key]])
+      )),
   };
 }
+function httpsUrl(value) {
+  if (typeof value !== 'string' || !URL.canParse(value)) return false;
+  const url = new URL(value);
+  return url.protocol === 'https:' && !url.username && !url.password;
+}
+
 function createFixtureIndex() {
   const listings2 = /* @__PURE__ */ new Map();
   return {
@@ -673,6 +698,7 @@ function createPublishedCatalog({
           ...(image && {
             preview: {
               alt: image.alt,
+              cid: image.cid,
               src:
                 '/api/listing/image?' +
                 new URLSearchParams({ uri, cid: image.cid }),
@@ -766,11 +792,31 @@ function createPublishedCatalog({
 // ../../../Users/brittany/.paseo/plugin-data/workbench/coordinators/crate-social-design/catalog/export-pages-snapshot.mjs
 var did = 'did:plc:z3gqvrsh4rlww5h4yht7sxhf';
 var pds = 'https://pds.crate.social';
+const plannerPublisher = 'did:plc:4hodhjl2kposuchzvpiviwps';
+const plannerListing = process.env.PLANNER_CATALOG_LISTING;
+const plannerPrefix = 'at://' + plannerPublisher + '/social.crate.catalog.app/';
+if (
+  plannerListing &&
+  (!plannerListing.startsWith(plannerPrefix) ||
+    !/^[234567abcdefghij][234567abcdefghijklmnopqrstuvwxyz]{12}$/.test(
+      plannerListing.slice(plannerPrefix.length)
+    ))
+)
+  throw new Error('Invalid Planner catalog listing URI.');
 var approvedListings = ['3n3gaq2dmdxlt', '3n3gg24kxdt3c', '3n3gqx2qampmi'].map(
   (key) => 'at://' + did + '/social.crate.catalog.skill/' + key
 );
+if (plannerListing) approvedListings.push(plannerListing);
+const publisherDids = new Set([
+  did,
+  ...(plannerListing ? [plannerPublisher] : []),
+]);
 var catalog = createPublishedCatalog({
-  publishers: [{ did, allowedPdsOrigins: [pds], index: true }],
+  publishers: [...publisherDids].map((did) => ({
+    did,
+    allowedPdsOrigins: [pds],
+    index: true,
+  })),
   async fetch(input, options) {
     const url = new URL(input);
     if (
@@ -780,11 +826,18 @@ var catalog = createPublishedCatalog({
       !(
         url.href ===
           'https://cloudflare-dns.com/dns-query?name=_lexicon.catalog.crate.social&type=TXT' ||
-        url.href === 'https://plc.directory/' + did ||
+        (url.origin === 'https://plc.directory' &&
+          !url.search &&
+          publisherDids.has(url.pathname.slice(1))) ||
         (url.origin === pds &&
           url.pathname === '/xrpc/com.atproto.sync.getRepo' &&
           url.searchParams.size === 1 &&
-          url.searchParams.get('did') === did)
+          publisherDids.has(url.searchParams.get('did'))) ||
+        (url.origin === pds &&
+          url.pathname === '/xrpc/com.atproto.sync.getBlob' &&
+          url.searchParams.size === 2 &&
+          publisherDids.has(url.searchParams.get('did')) &&
+          /^bafkrei[a-z2-7]{52}$/.test(url.searchParams.get('cid')))
       )
     ) {
       throw new Error('Unexpected public snapshot read target.');
@@ -825,27 +878,55 @@ if (moderationOrigin) {
     await Promise.all(approvedListings.map((uri) => index.get(uri)))
   ).filter(Boolean);
 }
-const listings = candidates.map(
-  ({
-    uri,
-    publisherDid,
-    title,
-    summary,
-    category,
-    createdAt,
-    kind,
-    release,
-  }) => ({
-    uri,
-    publisherDid,
-    title,
-    summary,
-    category,
-    createdAt,
-    kind,
-    ...(release && { release }),
-  })
+const listings = await Promise.all(
+  candidates
+    .filter(
+      (row) =>
+        row.publisherDid !== plannerPublisher || row.uri === plannerListing
+    )
+    .map(
+      async ({
+        uri,
+        publisherDid,
+        title,
+        summary,
+        category,
+        createdAt,
+        kind,
+        release,
+        preview,
+        ...app
+      }) => ({
+        ...app,
+        ...(kind === 'app' && preview && (await snapshotImage(uri, preview))),
+        uri,
+        publisherDid,
+        title,
+        summary,
+        category,
+        createdAt,
+        kind,
+        ...(release && { release }),
+      })
+    )
 );
+async function snapshotImage(uri, preview) {
+  const image = await index.image(uri, preview.cid).catch(() => null);
+  if (!image) {
+    console.error(
+      'Skipping an unavailable or invalid catalog preview for ' + uri
+    );
+    return {};
+  }
+  const encoded = Buffer.from(await image.arrayBuffer()).toString('base64');
+  return {
+    preview: {
+      alt: preview.alt,
+      src: 'data:' + image.headers.get('Content-Type') + ';base64,' + encoded,
+    },
+  };
+}
+
 var observedAt = /* @__PURE__ */ new Date();
 console.log(
   JSON.stringify(

@@ -311,3 +311,31 @@ label {
 .profile-identity p {
   margin-block: 0;
 }
+
+.listing-preview img {
+  display: block;
+  width: 100%;
+  max-height: 30rem;
+  object-fit: contain;
+  border-radius: 0.75rem;
+  background: var(--surface);
+}
+
+.card .listing-preview img {
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
+.listing-docs {
+  margin-block: 1rem;
+  overflow-wrap: anywhere;
+}
+
+.listing-docs summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.listing-docs pre {
+  overflow: auto;
+}

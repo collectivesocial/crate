@@ -1,0 +1,116 @@
+{
+  "id": "social.crate.catalog.app",
+  "defs": {
+    "main": {
+      "key": "tid",
+      "type": "record",
+      "record": {
+        "type": "object",
+        "required": ["title", "summary", "createdAt"],
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 300,
+            "minLength": 1
+          },
+          "preview": {
+            "ref": "#preview",
+            "type": "ref"
+          },
+          "summary": {
+            "type": "string",
+            "maxLength": 1500,
+            "minLength": 1
+          },
+          "category": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "datetime"
+          },
+          "recommendedRelease": {
+            "ref": "#releasePin",
+            "type": "ref",
+            "description": "Optional publisher-selected default install pin for this listing."
+          },
+          "mcpUrl": {
+            "type": "string",
+            "maxLength": 2048,
+            "description": "Hosted MCP endpoint.",
+            "format": "uri"
+          },
+          "appViewUrl": {
+            "type": "string",
+            "maxLength": 2048,
+            "description": "Public app or sign-in page.",
+            "format": "uri"
+          },
+          "appleStoreUrl": {
+            "type": "string",
+            "maxLength": 2048,
+            "description": "Apple App Store listing.",
+            "format": "uri"
+          },
+          "googlePlayUrl": {
+            "type": "string",
+            "maxLength": 2048,
+            "description": "Google Play listing.",
+            "format": "uri"
+          },
+          "lexiconDocs": {
+            "type": "string",
+            "maxLength": 16384,
+            "description": "Markdown documentation listing the Lexicons used by the app."
+          },
+          "mcpDocs": {
+            "type": "string",
+            "maxLength": 16384,
+            "description": "Markdown documentation for the MCP connector and its tools."
+          },
+          "designBrief": {
+            "type": "string",
+            "maxLength": 16384,
+            "description": "Markdown brief for an alternative interface using the same data."
+          }
+        }
+      },
+      "description": "Public crate.social app listing."
+    },
+    "preview": {
+      "type": "object",
+      "required": ["image", "alt"],
+      "properties": {
+        "alt": {
+          "type": "string",
+          "maxLength": 1200,
+          "minLength": 1,
+          "maxGraphemes": 300
+        },
+        "image": {
+          "type": "blob",
+          "accept": ["image/jpeg", "image/png", "image/webp"],
+          "maxSize": 2097152
+        }
+      }
+    },
+    "releasePin": {
+      "type": "object",
+      "required": ["uri", "cid"],
+      "properties": {
+        "cid": {
+          "type": "string",
+          "format": "cid",
+          "description": "Raw SHA-256 CIDv1 of the exact reviewed release payload."
+        },
+        "uri": {
+          "type": "string",
+          "format": "at-uri",
+          "description": "DID-qualified release record URI in the listing publisher repository."
+        }
+      }
+    }
+  },
+  "lexicon": 1
+}

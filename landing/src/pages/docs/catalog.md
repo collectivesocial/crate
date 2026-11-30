@@ -5,6 +5,8 @@ title: Catalog records and release pins
 
 Both kinds have a stable listing and can have optional artwork. An image needs alt text and must fit the 2 MiB limit. A publisher can select a recommended release, share an early release by exact link or roll the recommendation back. Previously copied pins continue to identify the same bytes while those releases remain available.
 
+App listings can include the web app, MCP endpoint, and Apple App Store or Google Play links. Publishers can also include Markdown for the app’s Lexicons, MCP tools, and a design brief for anyone building their own app view. Public listings belong to the publisher’s repository. Private app data uses the app’s own Space and access grants.
+
 The published catalog schemas are available as AT Protocol records.
 
 - [App Lexicon](https://pds.crate.social/xrpc/com.atproto.repo.getRecord?repo=did%3Aplc%3Az3gqvrsh4rlww5h4yht7sxhf&collection=com.atproto.lexicon.schema&rkey=social.crate.catalog.app)
