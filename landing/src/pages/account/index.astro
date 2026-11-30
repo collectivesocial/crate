@@ -51,8 +51,11 @@ import '../../styles/catalog-library.css';
             <button id="catalog-more" type="button" hidden>Load more</button>
             <form id="catalog-edit-form" hidden>
               <h3 id="catalog-edit-title">Edit listing</h3>
+              <div id="catalog-edit-approval" hidden>
+                <p>Grant Crate permission to edit this listing type. You’ll return to this listing to make and save your changes.</p>
+                <button id="catalog-edit-consent" class="primary" type="button">Grant edit permission</button>
+              </div>
               <div id="catalog-edit-fields"></div>
-              <button id="catalog-edit-consent" type="button" hidden>Approve listing edits</button>
               <button id="catalog-edit-save" class="primary" type="submit">Save public listing</button>
             </form>
           </section>
