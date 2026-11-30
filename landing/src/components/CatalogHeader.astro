@@ -10,20 +10,19 @@ const accountPage = Astro.url.pathname === '/account/';
   import '../scripts/catalog-theme.js';
   import '../scripts/header-account.js';
   import '../scripts/header-admin.js';
+  import '../scripts/header-menu.js';
 </script>
 <header>
   <div class="shell bar">
     <a class="brand" href="/"
       ><img src="/crate-social.svg" alt="" width="34" height="34" />Crate</a
     >
-    <nav aria-label="Main navigation">
+    <nav id="header-navigation" aria-label="Main navigation">
       <a href="/#intro">About</a>
       <a href="/library/">Browse</a>
       <a href="/directory/" aria-current={directoryPage ? 'page' : undefined}>Directory</a>
       <a href="/docs/" aria-current={docsPage ? 'location' : undefined}>Docs</a>
       {adminOrigin && <a href="/admin/" id="header-admin" data-origin={adminOrigin} aria-current={adminPage ? 'page' : undefined} hidden>Admin</a>}
-    </nav>
-    <div class="header-actions">
       <button id="theme" type="button" class="button" aria-label="Change theme" hidden>
         <svg data-theme-icon="light" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
           <path d="M20.8 15.3A9 9 0 0 1 8.7 3.2a9 9 0 1 0 12.1 12.1Z" />
@@ -32,11 +31,19 @@ const accountPage = Astro.url.pathname === '/account/';
           <circle cx="12" cy="12" r="4" />
           <path d="M12 1v3m0 16v3M1 12h3m16 0h3M4.2 4.2l2.1 2.1m11.4 11.4 2.1 2.1m0-15.6-2.1 2.1M6.3 17.7l-2.1 2.1" />
         </svg>
+        <span class="header-theme-label"></span>
       </button>
+    </nav>
+    <div class="header-actions">
       <a id="header-account" class="button" href="/account/" aria-current={accountPage ? 'page' : undefined}>
         <img alt="" width="24" height="24" referrerpolicy="no-referrer" hidden />
         <span>Sign in</span>
       </a>
+      <button id="header-menu-toggle" type="button" class="button" aria-label="Navigation menu" aria-expanded="false" aria-controls="header-navigation" hidden>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+          <path d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
     </div>
   </div>
 </header>

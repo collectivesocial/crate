@@ -6,6 +6,7 @@ function applyTheme(value) {
     value === 'dark' ? 'Switch to light mode' : 'Switch to dark mode';
   themeButton.setAttribute('aria-label', label);
   themeButton.title = label;
+  themeButton.querySelector('.header-theme-label').textContent = label;
   themeButton.hidden = false;
 }
 try {
