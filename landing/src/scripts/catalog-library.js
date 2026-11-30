@@ -273,9 +273,7 @@ import {
             '/docs/catalog/#read-the-catalog-snapshot'
           )
         );
-        const panels = element('div', '', 'skill-panels');
-        panels.append(install, record);
-        article.append(panels);
+        skillIntro.append(install, record);
       }
     }
     view.append(article);
