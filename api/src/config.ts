@@ -42,4 +42,5 @@ export const config = cleanEnv(process.env, {
 
   // CORS — origin of the web app (GH Pages in prod, localhost:5173 in dev).
   CORS_ORIGIN: str({ default: '' }),
+  CATALOG_ADMIN_DIDS: str({ default: '' }),
 });

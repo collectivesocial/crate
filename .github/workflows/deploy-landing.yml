@@ -21,6 +21,8 @@ concurrency:
 
 jobs:
   build:
+    env:
+      PUBLIC_CATALOG_API_ORIGIN: ${{ vars.PUBLIC_CATALOG_API_ORIGIN }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

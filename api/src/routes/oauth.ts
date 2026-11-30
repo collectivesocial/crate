@@ -58,9 +58,15 @@ export function createOAuthRouter(ctx: AppContext) {
         return res.status(400).json({ error: 'Missing handle' });
       }
 
+      const admin = req.query.destination === 'catalog-admin';
+      if (admin && !config.CATALOG_ADMIN_DIDS.trim())
+        return res
+          .status(404)
+          .json({ error: 'Catalog moderation unavailable' });
       try {
         const url = await ctx.oauthClient.authorize(input, {
-          scope: CRATE_SCOPES,
+          scope: admin ? 'atproto' : CRATE_SCOPES,
+          ...(admin && { state: 'catalog-admin' }),
         });
         return res.redirect(url.toString());
       } catch (err) {
@@ -84,6 +90,7 @@ export function createOAuthRouter(ctx: AppContext) {
       res.setHeader('cache-control', 'no-store');
 
       const params = new URLSearchParams(req.originalUrl.split('?')[1] ?? '');
+      let destination = getClientUrl();
       try {
         const session = await getIronSession<Session>(
           req,
@@ -102,15 +109,17 @@ export function createOAuthRouter(ctx: AppContext) {
           }
         }
 
-        const { session: oauthSession } =
+        const { session: oauthSession, state } =
           await ctx.oauthClient.callback(params);
         session.did = oauthSession.did;
         await session.save();
+        if (state === 'catalog-admin')
+          destination = new URL('/admin/', destination).href;
       } catch (err) {
         ctx.logger.error({ err }, 'oauth callback failed');
       }
 
-      return res.redirect(getClientUrl());
+      return res.redirect(destination);
     })
   );
 

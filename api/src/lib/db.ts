@@ -18,6 +18,12 @@ export interface AuthSession {
 export interface Database {
   auth_state: AuthState;
   auth_session: AuthSession;
+  catalog_removal: {
+    uri: string;
+    reason: string;
+    removed_by: string;
+    removed_at: Date;
+  };
   // Future tables (added in later migrations):
   // social_crate_note, social_crate_note_link, ...
 }
