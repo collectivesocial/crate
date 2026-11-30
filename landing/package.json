@@ -7,7 +7,7 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "test": "node --test src/scripts/catalog-editor.test.js",
+    "test": "node --test src/scripts/*.test.js",
     "astro": "astro"
   },
   "dependencies": {
