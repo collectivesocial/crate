@@ -339,3 +339,93 @@ label {
 .listing-docs pre {
   overflow: auto;
 }
+
+.app-listing {
+  margin-block: 1.4rem 2rem;
+}
+.app-hero,
+.app-overview {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.65fr);
+  gap: clamp(1rem, 3vw, 2.5rem);
+}
+.app-hero {
+  align-items: center;
+  padding-block: clamp(1rem, 4vw, 3rem);
+}
+.app-hero h1 {
+  margin: 0.3rem 0;
+  font-size: clamp(2.5rem, 6vw, 4rem);
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+}
+.app-summary {
+  max-width: 52ch;
+  font-size: 1.125rem;
+  color: var(--muted);
+}
+.app-hero-actions {
+  margin-bottom: 1.25rem;
+}
+.app-hero-actions .button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: none;
+}
+.app-hero > .art {
+  min-height: clamp(10rem, 23vw, 24rem);
+  border: 1px solid var(--edge);
+}
+.app-hero > .art img {
+  max-width: 100%;
+  height: auto;
+}
+.app-tabs {
+  display: flex;
+  gap: 0.5rem;
+  margin-block: 1.25rem;
+  border-bottom: 1px solid var(--edge);
+}
+.app-tabs button {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  border-bottom: 3px solid transparent;
+}
+.app-tabs [aria-selected='true'] {
+  border-color: var(--accent);
+  font-weight: 700;
+}
+.app-overview[hidden] {
+  display: none;
+}
+.app-panel {
+  align-self: start;
+  border: 1px solid var(--edge);
+  border-radius: 16px;
+  padding: clamp(1rem, 3vw, 1.75rem);
+  background: var(--paper);
+  overflow-wrap: anywhere;
+}
+.app-panel h2,
+.app-panel dl {
+  margin-top: 0;
+}
+.app-panel dt {
+  margin-top: 0.85rem;
+  color: var(--muted);
+}
+.app-panel dd {
+  margin-inline-start: 0;
+}
+.app-install textarea {
+  display: block;
+  width: 100%;
+}
+@media (max-width: 760px) {
+  .app-hero,
+  .app-overview {
+    grid-template-columns: 1fr;
+  }
+}

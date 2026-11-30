@@ -803,9 +803,13 @@ if (
     ))
 )
   throw new Error('Invalid Planner catalog listing URI.');
-var approvedListings = ['3n3gaq2dmdxlt', '3n3gg24kxdt3c', '3n3gqx2qampmi'].map(
-  (key) => 'at://' + did + '/social.crate.catalog.skill/' + key
-);
+var approvedListings = [
+  '3n3gaq2dmdxlt',
+  '3n3gg24kxdt3c',
+  '3n3gqx2qampmi',
+  '3n3kdtjc2yjsd',
+  '3n3k4hmpmuqfv',
+].map((key) => 'at://' + did + '/social.crate.catalog.skill/' + key);
 if (plannerListing) approvedListings.push(plannerListing);
 const publisherDids = new Set([
   did,
