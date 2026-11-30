@@ -1,5 +1,6 @@
 import { Application } from 'express';
 import type { AppContext } from '../context';
+import { createAgentIdentitySetupsRouter } from './agent-identity-setups';
 import { createCatalogModerationRouter } from './catalog-moderation';
 import { createContentRouter } from './content';
 import { createDocumentsRouter } from './documents';
@@ -25,6 +26,7 @@ export function mountRoutes(app: Application, ctx: AppContext): void {
   // Session inspection + record CRUD, all under /api so they sit alongside
   // each other and don't collide with OAuth well-known paths.
   app.use('/api', createSessionRouter(ctx));
+  app.use('/api', createAgentIdentitySetupsRouter(ctx));
   app.use('/api', createCatalogModerationRouter(ctx));
   app.use('/api', createNotesRouter(ctx));
   app.use('/api', createDocumentsRouter(ctx));

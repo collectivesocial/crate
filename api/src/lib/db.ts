@@ -18,6 +18,11 @@ export interface AuthSession {
 export interface Database {
   auth_state: AuthState;
   auth_session: AuthSession;
+  agent_identity_setup: {
+    owner_did: string;
+    agent_did: string;
+    saved_at: Date;
+  };
   catalog_removal: {
     uri: string;
     reason: string;
