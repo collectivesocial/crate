@@ -44,7 +44,7 @@ Before enabling the site view, apply API migration `002_catalog_removals` using 
 
 When configured, the Pages exporter includes every verified App and Skill it can project from configured repositories, then applies removals. It currently reads the Crate publishing repository. Discovery of external publishers needs a separate ingestion source. Moderation takes effect on the next successful scheduled or manually triggered Pages refresh. If the removal source is unavailable, refresh fails and the last deployed snapshot retains its normal expiry. Removal affects Crate discovery and does not modify the publisher’s record or revoke previously shared release pins.
 
-## Agent Planner listing
+## Planner listing
 
 `catalog-drafts/agent-planner.json` is an unpublished listing for
 `@brittanyellich.com` (`did:plc:4hodhjl2kposuchzvpiviwps`). It includes
