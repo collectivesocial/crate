@@ -39,7 +39,7 @@ Crate Apps should restore browser sign-in across page reloads, app restarts, and
 2. Close and reopen the browser with the same profile after the access token expires. Reopen the App and check that it restores access without prompting while the issuer still accepts refresh.
 3. Revoke the session at the issuer and check that the next validation or refresh requires sign-in. Separately verify that explicit App sign-out persists after reopening the browser. Check that revoking an MCP grant blocks that client independently.
 
-Crate’s catalog uses the AT Protocol browser OAuth SDK for an identity-only session. Session handling in other Apps depends on their implementation and issuer. Test each App with its supported providers before claiming a session lifetime. [AT Protocol OAuth client options](https://atproto.com/guides/about-oauth)
+Crate’s catalog uses the AT Protocol browser OAuth SDK and requests create, update, and delete access for the signed-in publisher’s App and Skill listing collections. Session handling in other Apps depends on their implementation and issuer. Test each App with its supported providers before claiming a session lifetime. [AT Protocol OAuth client options](https://atproto.com/guides/about-oauth)
 
 ## Connect to Planner
 

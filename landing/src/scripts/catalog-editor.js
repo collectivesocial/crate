@@ -24,6 +24,16 @@ export function catalogEditScope(collection) {
   return `repo:${collection}?action=update`;
 }
 
+export function canUpdateCatalogListing(scope, collection) {
+  const permission = catalogEditScope(collection).split('?')[0];
+  return scope.split(/\s+/).some((grant) => {
+    const [resource, query] = grant.split('?');
+    if (resource !== permission) return false;
+    if (query === undefined) return true;
+    return new URLSearchParams(query).getAll('action').includes('update');
+  });
+}
+
 export function editableCatalogFields(collection) {
   catalogEditScope(collection);
   const fields = collection === app ? appFields : sharedFields;
@@ -124,7 +134,7 @@ export async function updateCatalogListing(
   }
 
   const { scope } = await session.getTokenInfo();
-  if (!scope.split(' ').includes(catalogEditScope(collection))) {
+  if (!canUpdateCatalogListing(scope, collection)) {
     throw new Error(
       'Approve catalog editing for this listing type before saving.'
     );

@@ -4,6 +4,8 @@ import {
 } from '@atproto/oauth-client-browser';
 import metadata from '../oauth-client-metadata.json';
 
+export const catalogSignInScope = metadata.scope;
+
 const callbackUrl = new URL('/account/', location.origin);
 let clientPromise;
 let sessionPromise;

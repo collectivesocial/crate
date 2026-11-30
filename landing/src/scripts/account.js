@@ -1,5 +1,6 @@
 import { isValidHandle } from '@atproto/syntax';
 import {
+  catalogSignInScope,
   getOAuthClient,
   getSession,
   onSessionChange,
@@ -64,7 +65,7 @@ form.addEventListener('submit', async (event) => {
   status.textContent = 'Connecting to your account provider…';
   try {
     await client.signInRedirect(identifier, {
-      scope: 'atproto',
+      scope: catalogSignInScope,
       signal: AbortSignal.timeout(20000),
     });
   } catch {
