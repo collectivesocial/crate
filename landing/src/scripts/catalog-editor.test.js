@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
+  canUpdateCatalogListing,
   catalogEditScope,
   listCatalogListings,
   readCatalogListing,
@@ -146,5 +147,21 @@ test('Skill listing pages filter mismatched records and carry the opaque cursor'
       records: [matching],
       cursor: 'another-page',
     }
+  );
+});
+
+test('sign-in grants permit updates only in the approved catalog collection', () => {
+  const appScope = 'repo:social.crate.catalog.app';
+  assert.equal(
+    canUpdateCatalogListing('atproto ' + appScope, collection),
+    true
+  );
+  assert.equal(
+    canUpdateCatalogListing(appScope + '?action=delete', collection),
+    false
+  );
+  assert.equal(
+    canUpdateCatalogListing('repo:social.crate.catalog.skill', collection),
+    false
   );
 });
