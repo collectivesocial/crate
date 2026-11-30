@@ -1,12 +1,15 @@
 ---
 const directoryPage = Astro.url.pathname === '/directory/';
 const docsPage = Astro.url.pathname.startsWith('/docs/');
+const adminPage = Astro.url.pathname === '/admin/';
+const adminOrigin = import.meta.env.PUBLIC_CATALOG_API_ORIGIN;
 const accountPage = Astro.url.pathname === '/account/';
 ---
 
 <script>
   import '../scripts/catalog-theme.js';
   import '../scripts/header-account.js';
+  import '../scripts/header-admin.js';
 </script>
 <header>
   <div class="shell bar">
@@ -18,6 +21,7 @@ const accountPage = Astro.url.pathname === '/account/';
       <a href="/library/">Browse</a>
       <a href="/directory/" aria-current={directoryPage ? 'page' : undefined}>Directory</a>
       <a href="/docs/" aria-current={docsPage ? 'location' : undefined}>Docs</a>
+      {adminOrigin && <a href="/admin/" id="header-admin" data-origin={adminOrigin} aria-current={adminPage ? 'page' : undefined} hidden>Admin</a>}
     </nav>
     <div class="header-actions">
       <button id="theme" type="button" class="button" aria-label="Change theme" hidden>

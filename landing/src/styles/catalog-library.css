@@ -60,7 +60,7 @@ select,
   outline-offset: 3px;
 }
 .shell {
-  width: min(100% - 32px, 1120px);
+  width: min(100% - 32px, 1340px);
   margin-inline: auto;
 }
 header {
