@@ -40,3 +40,11 @@ Crate Apps should restore browser sign-in across page reloads, app restarts, and
 3. Revoke the session at the issuer and check that the next validation or refresh requires sign-in. Separately verify that explicit App sign-out persists after reopening the browser. Check that revoking an MCP grant blocks that client independently.
 
 Crate’s catalog uses the AT Protocol browser OAuth SDK for an identity-only session. Session handling in other Apps depends on their implementation and issuer. Test each App with its supported providers before claiming a session lifetime. [AT Protocol OAuth client options](https://atproto.com/guides/about-oauth)
+
+## Connect to Planner
+
+1. Open [Planner](https://planner.crate.social/planner), sign in with your AT Protocol account, and review any private Planner Space setup.
+2. In your MCP host, add the Streamable HTTP connector at `https://planner.crate.social/mcp`. Use that exact URL as the OAuth resource. This connector requests `planner:weekly`, which covers reading and saving weekly reflections.
+3. Complete sign-in and review the connector consent in the browser. After approval, ask the agent to verify the connection with a read before attempting an update.
+
+If your host asks for a Client ID, use the ID configured for that host and its exact OAuth callback. Planner advertises support for Client ID Metadata Documents. If your host requires a Client ID and supplies none, its connector setup needs a compatible client registration before approval can start. [Planner resource metadata](https://planner.crate.social/.well-known/oauth-protected-resource/mcp) · [Planner OAuth metadata](https://planner.crate.social/.well-known/oauth-authorization-server)
