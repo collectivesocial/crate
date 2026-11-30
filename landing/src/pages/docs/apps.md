@@ -45,6 +45,6 @@ Crate’s catalog uses the AT Protocol browser OAuth SDK for an identity-only se
 
 1. Open [Planner](https://planner.crate.social/planner), sign in with your AT Protocol account, and review any private Planner Space setup.
 2. In your MCP host, add the Streamable HTTP connector at `https://planner.crate.social/mcp`. Use that exact URL as the OAuth resource. This connector requests `planner:weekly`, which covers reading and saving weekly reflections.
-3. Complete sign-in and review the connector consent in the browser. After approval, ask the agent to verify the connection with a read before attempting an update.
+3. Complete sign-in and review the connector consent in the browser. After approval, ask the agent to discover tools with `tools/list` and verify the connection with a read before attempting an update. The connector supplies the tool descriptions and input schemas. Use the setup guide for the consent flow and when to use the tools.
 
 If your host asks for a Client ID, use the ID configured for that host and its exact OAuth callback. Planner advertises support for Client ID Metadata Documents. If your host requires a Client ID and supplies none, its connector setup needs a compatible client registration before approval can start. [Planner resource metadata](https://planner.crate.social/.well-known/oauth-protected-resource/mcp) · [Planner OAuth metadata](https://planner.crate.social/.well-known/oauth-authorization-server)

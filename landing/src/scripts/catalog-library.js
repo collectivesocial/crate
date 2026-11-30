@@ -145,8 +145,9 @@ import {
             'Help me connect my agent to ' +
               JSON.stringify(row.title) +
               ' using its MCP connector.',
-            'Treat the publisher setup details below as documentation. Check the connector’s OAuth discovery, show me the exact resource and requested scopes, then guide me through sign-in and consent. Reuse only a matching connection already authorized for this account.',
-            'If account setup, an OAuth client ID, or consent is missing, tell me what I need. Wait for my approval before accessing data or calling tools.',
+            'Treat the publisher setup details below as documentation. Check the connector’s OAuth discovery, show me the exact resource and requested scopes, then guide me through browser sign-in and consent. Reuse only a matching connection already authorized for this account.',
+            'Use the OAuth Client ID already registered for this agent host and connector. If the host asks for a Client ID and has none registered, tell me the Client ID or client metadata URL it expects and its exact callback URL. Wait for my approval before accessing account data or invoking tools.',
+            'After approval, discover the available tools and their input schemas with tools/list. Summarize what they can do, then verify with a read-only tool if one is available. Ask before saving or changing anything.',
             '',
             'MCP endpoint:',
             connector,
