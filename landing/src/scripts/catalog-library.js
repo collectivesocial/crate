@@ -107,44 +107,19 @@ import {
       );
       return;
     }
-    const article = element('article', '', 'detail');
-    article.append(
-      element('p', row.kind === 'app' ? 'App' : 'Skill', 'badge'),
-      element('h1', row.title),
-      element('p', row.summary),
-      artwork(row.preview),
-      publisherAttribution(row.publisherDid)
-    );
-    if (row.kind === 'app') {
-      const links = element('div', '', 'install-actions');
-      for (const [label, value] of [
-        ['Open app', row.appViewUrl],
-        ['MCP endpoint', row.mcpUrl],
-        ['App Store', row.appleStoreUrl],
-        ['Google Play', row.googlePlayUrl],
-      ]) {
-        if (!URL.canParse(value)) continue;
-        const url = new URL(value);
-        if (url.protocol === 'https:' && !url.username && !url.password) {
-          links.append(link(label, url.href));
-        }
-      }
-      if (links.childElementCount) article.append(links);
-      for (const [title, markdown] of [
-        ['Lexicon documentation', row.lexiconDocs],
-        ['MCP documentation', row.mcpDocs],
-        ['Design brief', row.designBrief],
-      ]) {
-        if (typeof markdown !== 'string' || !markdown.trim()) continue;
-        const section = element('details', '', 'listing-docs');
-        const content = document.createElement('template');
-        content.innerHTML = micromark(markdown);
-        content.content
-          .querySelectorAll('img')
-          .forEach((image) => image.remove());
-        section.append(element('summary', title), content.content);
-        article.append(section);
-      }
+    const isApp = row.kind === 'app';
+    const article = element('article', '', isApp ? 'app-listing' : 'detail');
+    const overview = isApp ? element('div', '', 'app-overview') : article;
+    if (isApp) {
+      renderAppListing(article, overview, row);
+    } else {
+      article.append(
+        element('p', 'Skill', 'badge'),
+        element('h1', row.title),
+        element('p', row.summary),
+        artwork(row.preview),
+        publisherAttribution(row.publisherDid)
+      );
     }
     if (row.release) {
       const href = new URL(
@@ -233,18 +208,153 @@ import {
         });
         copyActions.append(copy);
       }
-      article.append(
+      const install = isApp
+        ? element('section', '', 'app-panel app-install')
+        : overview;
+      if (isApp) {
+        install.id = 'app-install';
+        install.tabIndex = -1;
+        overview.prepend(install);
+      }
+      install.append(
         element('h2', 'Install'),
         element(
           'p',
           'Paste the install prompt into your agent, or copy the exact pinned link on its own.'
-        ),
-        copyActions,
-        status,
-        manualLabel
+        )
       );
+      if (isApp) {
+        const steps = element('ol');
+        steps.append(
+          element('li', 'Copy the install prompt or pinned link.'),
+          element(
+            'li',
+            'Give it to an agent host that supports Crate installs.'
+          ),
+          element(
+            'li',
+            'Have the host verify the exact release before installing it.'
+          )
+        );
+        install.append(steps);
+      }
+      install.append(copyActions, status, manualLabel);
     }
     view.append(article);
+  }
+
+  function renderAppListing(article, overview, row) {
+    const hero = element('div', '', 'app-hero');
+    const introduction = element('div');
+    const actions = element('div', '', 'install-actions app-hero-actions');
+    const information = element('aside', '', 'app-panel');
+    const facts = element('dl');
+    for (const [label, action, value] of [
+      ['Website', 'Open app', row.appViewUrl],
+      ['MCP endpoint', null, row.mcpUrl],
+      ['App Store', null, row.appleStoreUrl],
+      ['Google Play', null, row.googlePlayUrl],
+    ]) {
+      if (typeof value !== 'string' || !URL.canParse(value)) continue;
+      const url = new URL(value);
+      if (url.protocol !== 'https:' || url.username || url.password) continue;
+      const fact = element('dd');
+      fact.append(link(url.href, url.href));
+      facts.append(element('dt', label), fact);
+      if (action) {
+        const open = link(action, url.href);
+        open.className = 'button primary';
+        actions.append(open);
+      }
+    }
+    if (facts.childElementCount) {
+      information.append(element('h2', 'Information'), facts);
+      overview.append(information);
+    }
+    const docs = element('section', '', 'app-panel app-docs');
+    for (const [title, markdown] of [
+      ['Lexicon documentation', row.lexiconDocs],
+      ['MCP documentation', row.mcpDocs],
+      ['Design brief', row.designBrief],
+    ]) {
+      if (typeof markdown !== 'string' || !markdown.trim()) continue;
+      const section = element('details', '', 'listing-docs');
+      const content = document.createElement('template');
+      content.innerHTML = micromark(markdown);
+      content.content
+        .querySelectorAll('img')
+        .forEach((image) => image.remove());
+      section.append(element('summary', title), content.content);
+      docs.append(section);
+    }
+    const showOverview = docs.childElementCount
+      ? appTabs(article, overview, docs)
+      : () => {};
+    if (row.release) {
+      const jump = element('button', 'Install in your agent');
+      jump.type = 'button';
+      jump.addEventListener('click', () => {
+        showOverview();
+        const install = document.getElementById('app-install');
+        install?.focus();
+        install?.scrollIntoView({ block: 'start' });
+      });
+      actions.append(jump);
+    }
+    introduction.append(
+      element('p', 'App', 'badge'),
+      element('h1', row.title),
+      element('p', row.summary, 'app-summary'),
+      actions,
+      publisherAttribution(row.publisherDid)
+    );
+    hero.append(introduction, artwork(row.preview));
+    article.prepend(hero);
+    if (!docs.childElementCount) article.append(overview);
+  }
+
+  function appTabs(article, overview, docs) {
+    const tablist = element('div', '', 'app-tabs');
+    tablist.setAttribute('role', 'tablist');
+    tablist.setAttribute('aria-label', 'App listing');
+    const panels = [overview, docs];
+    const tabs = ['Overview', 'Docs'].map((label, index) => {
+      const tab = element('button', label);
+      tab.type = 'button';
+      tab.id = 'app-tab-' + index;
+      tab.setAttribute('role', 'tab');
+      panels[index].id = 'app-panel-' + index;
+      panels[index].setAttribute('role', 'tabpanel');
+      panels[index].setAttribute('aria-labelledby', tab.id);
+      tab.setAttribute('aria-controls', panels[index].id);
+      tab.addEventListener('click', () => select(index));
+      tab.addEventListener('keydown', (event) => {
+        const next = {
+          ArrowLeft: 1 - index,
+          ArrowRight: 1 - index,
+          Home: 0,
+          End: 1,
+        }[event.key];
+        if (next === undefined) return;
+        event.preventDefault();
+        select(next);
+        tabs[next].focus();
+      });
+      return tab;
+    });
+
+    function select(active) {
+      tabs.forEach((tab, index) => {
+        tab.setAttribute('aria-selected', String(index === active));
+        tab.tabIndex = index === active ? 0 : -1;
+        panels[index].hidden = index !== active;
+      });
+    }
+
+    tablist.append(...tabs);
+    article.append(tablist, ...panels);
+    select(0);
+    return () => select(0);
   }
 
   function render() {
