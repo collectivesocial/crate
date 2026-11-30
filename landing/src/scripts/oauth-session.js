@@ -27,12 +27,12 @@ export function getOAuthClient() {
         }
       },
     };
-    return location.origin === new URL(metadata.client_id).origin
-      ? new BrowserOAuthClient({ ...options, clientMetadata: metadata })
-      : BrowserOAuthClient.load({
-          ...options,
-          clientId: buildLoopbackClientId(callbackUrl),
-        });
+    if (location.origin === new URL(metadata.client_id).origin) {
+      return new BrowserOAuthClient({ ...options, clientMetadata: metadata });
+    }
+    const clientId = new URL(buildLoopbackClientId(callbackUrl));
+    clientId.searchParams.set('scope', metadata.scope);
+    return BrowserOAuthClient.load({ ...options, clientId: clientId.href });
   })();
   return clientPromise;
 }

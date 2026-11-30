@@ -5,7 +5,7 @@ import {
   onSessionChange,
   signOutSession,
 } from './oauth-session.js';
-import metadata from '../oauth-client-metadata.json';
+import { showCatalogEditor } from './account-catalog-editor.js';
 
 const form = document.getElementById('sign-in');
 const handle = document.getElementById('handle');
@@ -27,6 +27,7 @@ function showSession(nextSession, message) {
   account.hidden = !session;
   form.hidden = Boolean(session);
   status.textContent = message;
+  showCatalogEditor(nextSession, client);
 }
 
 async function initialize() {
@@ -63,7 +64,7 @@ form.addEventListener('submit', async (event) => {
   status.textContent = 'Connecting to your account provider…';
   try {
     await client.signInRedirect(identifier, {
-      scope: metadata.scope,
+      scope: 'atproto',
       signal: AbortSignal.timeout(20000),
     });
   } catch {

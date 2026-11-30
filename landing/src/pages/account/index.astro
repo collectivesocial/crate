@@ -38,6 +38,24 @@ import '../../styles/catalog-library.css';
             <summary>Account identifier</summary>
             <code id="account-did"></code>
           </details>
+          <section id="catalog-editor" aria-labelledby="catalog-editor-heading" hidden>
+            <h2 id="catalog-editor-heading">Your catalog listings</h2>
+            <p>Edits are public and saved to your AT Protocol account.</p>
+            <label for="catalog-collection">Listing type</label>
+            <select id="catalog-collection">
+              <option value="social.crate.catalog.app">Apps</option>
+              <option value="social.crate.catalog.skill">Skills</option>
+            </select>
+            <p id="catalog-editor-status" role="status"></p>
+            <ul id="catalog-listings"></ul>
+            <button id="catalog-more" type="button" hidden>Load more</button>
+            <form id="catalog-edit-form" hidden>
+              <h3 id="catalog-edit-title">Edit listing</h3>
+              <div id="catalog-edit-fields"></div>
+              <button id="catalog-edit-consent" type="button" hidden>Approve listing edits</button>
+              <button id="catalog-edit-save" class="primary" type="submit">Save public listing</button>
+            </form>
+          </section>
           <p><button id="sign-out" type="button">Sign out</button></p>
         </div>
         <noscript>Enable JavaScript to sign in with AT Protocol.</noscript>
@@ -45,3 +63,23 @@ import '../../styles/catalog-library.css';
     </main>
   </body>
 </html>
+
+<style>
+  #catalog-edit-fields label {
+    display: grid;
+    gap: 0.25rem;
+    margin-block: 0.75rem;
+  }
+  #catalog-edit-fields input {
+    font: inherit;
+    color: inherit;
+    background: var(--paper);
+    border: 1px solid var(--edge);
+    border-radius: 12px;
+    padding: 8px 12px;
+    min-width: 0;
+  }
+  #catalog-editor [hidden] {
+    display: none;
+  }
+</style>
