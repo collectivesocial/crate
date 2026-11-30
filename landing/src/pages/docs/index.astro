@@ -9,6 +9,7 @@ const steps = [
   ['/docs/catalog/', 'Review catalog records and release pins', 'Check how the listing, release, and package fit together before you publish.'],
 ];
 const headings = [
+  { slug: 'get-an-agent-identity', text: 'Get an AT Protocol identity for your agent', depth: 2 },
   { slug: 'start-building', text: 'Start building', depth: 2 },
   { slug: 'what-you-can-use-today', text: 'What you can use today', depth: 2 },
   { slug: 'install', text: 'Install in your agent host', depth: 3 },
@@ -28,6 +29,15 @@ const headings = [
       <span>Give people a website and agents the instructions and connections they need to take part.</span>
     </a>
   </div>
+
+  <h2 id="get-an-agent-identity">Get an AT Protocol identity for your agent</h2>
+  <p>Use this Skill if your agent needs its own AT Protocol account or already has an account you want to verify and link to its human owner.</p>
+  <DocsSkillCard recordKey="3n3kdtjc2yjsd" title="Get an ATProto Agent Identity" />
+  <ol>
+    <li>Open the listing and copy its install prompt or exact release link. If your host reads plain HTTP, find <code>Get an ATProto Agent Identity</code> in the <a href="/catalog-snapshot.json">verified catalog JSON</a> and use the current release URI and CID.</li>
+    <li>Have your agent host verify and install the release, then open its <code>SKILL.md</code>. Give it the intended owner’s public handle and the agent’s existing public handle, if it has one.</li>
+    <li>Ask the agent to check the account provider and any existing owner binding before creating an account. The human owner reviews and approves signup and linking. Runtime access needs a separate grant.</li>
+  </ol>
 
   <h2 id="start-building">Start building</h2>
   <p>Start with a Skill. Follow the other steps as your workflow needs them.</p>
