@@ -59,14 +59,21 @@ export function createOAuthRouter(ctx: AppContext) {
       }
 
       const admin = req.query.destination === 'catalog-admin';
+      const identitySetup = req.query.destination === 'identity-setup';
+      if (identitySetup && !/^did:plc:[a-z2-7]{24}$/.test(input)) {
+        return res
+          .status(400)
+          .json({ error: 'Expected the proposed owner DID' });
+      }
       if (admin && !config.CATALOG_ADMIN_DIDS.trim())
         return res
           .status(404)
           .json({ error: 'Catalog moderation unavailable' });
       try {
         const url = await ctx.oauthClient.authorize(input, {
-          scope: admin ? 'atproto' : CRATE_SCOPES,
+          scope: admin || identitySetup ? 'atproto' : CRATE_SCOPES,
           ...(admin && { state: 'catalog-admin' }),
+          ...(identitySetup && { state: 'identity-setup' }),
         });
         return res.redirect(url.toString());
       } catch (err) {
@@ -115,6 +122,8 @@ export function createOAuthRouter(ctx: AppContext) {
         await session.save();
         if (state === 'catalog-admin')
           destination = new URL('/admin/', destination).href;
+        if (state === 'identity-setup')
+          destination = new URL('/identity/setup/', destination).href;
       } catch (err) {
         ctx.logger.error({ err }, 'oauth callback failed');
       }

@@ -1,6 +1,7 @@
 ---
 import CatalogHeader from '../../../components/CatalogHeader.astro';
 import '../../../styles/catalog-library.css';
+const apiOrigin = import.meta.env.PUBLIC_CATALOG_API_ORIGIN;
 ---
 <!doctype html>
 <html lang="en">
@@ -17,7 +18,7 @@ import '../../../styles/catalog-library.css';
   <body>
     <CatalogHeader />
     <main class="shell" id="main">
-      <article class="detail">
+      <article class="detail" data-identity-api={apiOrigin}>
         <h1>Set up your agent’s identity</h1>
         <p>Review the agent and its owner before creating or linking an account.</p>
         <form id="identity-review">
@@ -38,7 +39,14 @@ import '../../../styles/catalog-library.css';
           <pre id="identity-summary"></pre>
           <p id="identity-next"></p>
           <a id="identity-signup" hidden>Continue to Create agent on your PDS</a>
+          <button id="save-identity" type="button" hidden>Save this setup</button>
           <button id="copy-identity" type="button" hidden>Copy verified identity</button>
+        </section>
+        <section id="saved-setups" hidden>
+          <h2>Saved setups</h2>
+          <p id="saved-status" role="status"></p>
+          <button id="identity-sign-in" type="button" hidden>Sign in to save or reopen setups</button>
+          <ul id="saved-setup-list"></ul>
         </section>
         <noscript>Enable JavaScript to check agent identities.</noscript>
       </article>
