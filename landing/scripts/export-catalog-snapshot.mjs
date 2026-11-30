@@ -902,7 +902,7 @@ const listings = await Promise.all(
         ...app
       }) => ({
         ...app,
-        ...(kind === 'app' && preview && (await snapshotImage(uri, preview))),
+        ...(preview && (await snapshotImage(uri, preview))),
         uri,
         publisherDid,
         title,

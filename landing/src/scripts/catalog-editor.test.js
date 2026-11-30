@@ -165,3 +165,58 @@ test('sign-in grants permit updates only in the approved catalog collection', ()
     false
   );
 });
+
+test('uploads listing artwork before the revision-checked record update', async () => {
+  const file = new Blob(['image fixture'], { type: 'image/png' });
+  const blob = {
+    $type: 'blob',
+    ref: { $link: 'bafkrei' + 'a'.repeat(52) },
+    size: file.size,
+    mimeType: file.type,
+  };
+  for (const kind of ['app', 'skill']) {
+    const type = 'social.crate.catalog.' + kind;
+    const current = {
+      ...original,
+      uri: `at://${sub}/${type}/${rkey}`,
+      value: { ...original.value, $type: type },
+    };
+    const calls = [];
+    const session = {
+      sub,
+      getTokenInfo: async () => ({ scope: 'repo:' + type }),
+      fetchHandler: async (path, options) => {
+        calls.push(path);
+        if (path.endsWith('.uploadBlob')) {
+          assert.equal(options.body, file);
+          return Response.json({ blob });
+        }
+        const data = JSON.parse(options.body);
+        assert.equal(data.swapRecord, original.cid);
+        assert.deepEqual(data.record.preview, { image: blob, alt: 'Artwork' });
+        assert.deepEqual(
+          data.record.recommendedRelease,
+          original.value.recommendedRelease
+        );
+        return Response.json({ uri: current.uri, cid: 'updated' });
+      },
+    };
+    await assert.rejects(
+      updateCatalogListing(session, type, rkey, current, {}, { file, alt: '' }),
+      /Describe the image/
+    );
+    assert.equal(calls.length, 0);
+    await updateCatalogListing(
+      session,
+      type,
+      rkey,
+      current,
+      {},
+      { file, alt: 'Artwork' }
+    );
+    assert.deepEqual(calls, [
+      '/xrpc/com.atproto.repo.uploadBlob',
+      '/xrpc/com.atproto.repo.putRecord',
+    ]);
+  }
+});

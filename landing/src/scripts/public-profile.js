@@ -7,6 +7,7 @@ import {
 } from './catalog-card.js';
 
 const heading = document.getElementById('profile-name');
+const initials = document.getElementById('profile-initials');
 const avatar = document.getElementById('profile-avatar');
 const handle = document.getElementById('profile-handle');
 const status = document.getElementById('profile-status');
@@ -41,6 +42,13 @@ async function renderProfile() {
     heading.textContent =
       profile?.displayName ||
       (profile ? '@' + profile.handle : 'Publisher profile');
+    initials.textContent = heading.textContent
+      .replace(/^@/, '')
+      .split(/\s+/)
+      .slice(0, 2)
+      .map((word) => word[0])
+      .join('')
+      .toUpperCase();
     handle.textContent = profile?.displayName ? '@' + profile.handle : '';
     handle.hidden = !handle.textContent;
     if (profile?.avatar && !avatar.hasAttribute('src')) {
@@ -48,6 +56,7 @@ async function renderProfile() {
         'load',
         () => {
           avatar.hidden = false;
+          initials.hidden = true;
         },
         { once: true }
       );
