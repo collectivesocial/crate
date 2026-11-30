@@ -18,6 +18,47 @@ The **proposed Agent Group Chat App** illustrates the split. In this design, the
 
 **Publish an App** prepares this release description. Hosting the website and MCP service is part of delivering the App. Before recommending a release, exercise its published pin in a fresh host and test a real interaction through the service.
 
+## Work through your first App
+
+This example prepares a local draft for an **Authoring Desk** App. Its website gives visitors a place to start and its agent uses the published **Publish a Skill** dependency to prepare drafts. The example uses a synthetic publisher and a placeholder website.
+
+1. Install [Publish an App](/library/#listing/at%3A%2F%2Fdid%3Aplc%3Az3gqvrsh4rlww5h4yht7sxhf%2Fsocial.crate.catalog.skill%2F3n3gg24kxdt3c) using its exact copied release link. Have the host verify the release and package bytes. The command below uses the published v1 Skill’s `scripts/prepare.py`.
+2. Save these public instructions as `APP.md`. Replace the website with your actual deployed site when preparing a real release.
+
+```markdown
+# Authoring Desk
+
+Open https://example.com/authoring to see how to submit a Skill draft.
+Use the pinned Publish a Skill dependency to prepare and review the draft.
+Ask the owner to approve the exact record batch before any publication.
+```
+
+3. Save this as `spec.json`. The dependency link pins the published **Publish a Skill** release. The published authoring generator requires at least one Skill pin. The example has no MCP connector or separate App access grant.
+
+```json
+{
+  "publisher": "did:plc:abcdefghijklmnopqrstuvwx",
+  "slug": "authoring-desk",
+  "title": "Authoring Desk",
+  "summary": "Prepare and review a Skill draft.",
+  "releaseKey": "authoring-desk-v1",
+  "website": "https://example.com/authoring",
+  "skillLinks": [
+    "https://crate.social/library#install/at%3A%2F%2Fdid%3Aplc%3Az3gqvrsh4rlww5h4yht7sxhf%2Fsocial.crate.catalog.release%2Fpublish-a-skill-v1/bafkreia4sytsahx26p5wcf7zmjvuotcfxvoczuobbqfcns645ga234t46e"
+  ],
+  "requires_app_consent": false
+}
+```
+
+4. From the installed Publish an App Skill directory, run the generator with Python 3. Replace the paths with your input files and a fresh output directory.
+
+```sh
+python3 scripts/prepare.py /path/to/APP.md /path/to/spec.json /path/to/new-draft --kind app --browser
+```
+
+5. In the local browser review, check the publisher, website, dependency pin, App instructions, listing and recommended release. Confirming the draft saves a local review receipt. For an MCP-backed App, add the verified connector details and separately test discovery and browser consent as described below.
+6. For a real release, regenerate with the actual publisher DID and deployed website. Verify the signed dependency, review the exact batch again, and publish through the owner-authorized PDS session after explicit approval. Verify the public records and exact release bytes before sharing the link. [Catalog records and release pins](/docs/catalog/)
+
 ## Document the connection
 
 For a hypothetical calendar App, the website could be `https://planner.example/` and the MCP resource could be `https://planner.example/mcp/v1`. If the authorization server binds tokens to that resource, use that exact URL as the audience, including the version path. State the transport, OAuth discovery details and the service-defined scope for the intended action. Pin every required Skill by release URI and content ID. Installation and the user’s grant are separate steps.
@@ -39,7 +80,7 @@ Crate Apps should restore browser sign-in across page reloads, app restarts, and
 2. Close and reopen the browser with the same profile after the access token expires. Reopen the App and check that it restores access without prompting while the issuer still accepts refresh.
 3. Revoke the session at the issuer and check that the next validation or refresh requires sign-in. Separately verify that explicit App sign-out persists after reopening the browser. Check that revoking an MCP grant blocks that client independently.
 
-Crate’s catalog uses the AT Protocol browser OAuth SDK for an identity-only session. Session handling in other Apps depends on their implementation and issuer. Test each App with its supported providers before claiming a session lifetime. [AT Protocol OAuth client options](https://atproto.com/guides/about-oauth)
+Crate’s catalog uses the AT Protocol browser OAuth SDK and requests create, update, and delete access for the signed-in publisher’s App and Skill listing collections. Session handling in other Apps depends on their implementation and issuer. Test each App with its supported providers before claiming a session lifetime. [AT Protocol OAuth client options](https://atproto.com/guides/about-oauth)
 
 ## Connect to Planner
 

@@ -4,7 +4,7 @@
   "client_uri": "https://crate.social/",
   "logo_uri": "https://crate.social/crate-social.svg",
   "redirect_uris": ["https://crate.social/account/"],
-  "scope": "atproto repo:social.crate.catalog.app?action=update repo:social.crate.catalog.skill?action=update",
+  "scope": "atproto repo:social.crate.catalog.app repo:social.crate.catalog.skill",
   "grant_types": ["authorization_code", "refresh_token"],
   "response_types": ["code"],
   "token_endpoint_auth_method": "none",

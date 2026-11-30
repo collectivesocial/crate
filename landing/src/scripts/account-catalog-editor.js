@@ -1,10 +1,12 @@
 import {
-  catalogEditScope,
+  canUpdateCatalogListing,
   editableCatalogFields,
   listCatalogListings,
   readCatalogListing,
   updateCatalogListing,
 } from './catalog-editor.js';
+
+import { catalogSignInScope } from './oauth-session.js';
 
 const editor = document.getElementById('catalog-editor');
 const select = document.getElementById('catalog-collection');
@@ -112,7 +114,7 @@ async function openListing(collection, rkey) {
     const original = await readCatalogListing(current, collection, rkey);
     const { scope } = await current.getTokenInfo();
     if (request !== revision) return;
-    const authorized = scope.split(' ').includes(catalogEditScope(collection));
+    const authorized = canUpdateCatalogListing(scope, collection);
     const controls = editableCatalogFields(collection).map((field) => {
       const label = document.createElement('label');
       const multiline = field.name === 'summary' || field.maxLength > 2048;
@@ -157,9 +159,8 @@ consent.addEventListener('click', async () => {
         JSON.stringify({ did: session.sub, collection, rkey })
       );
     } catch {}
-    const scope = 'atproto ' + catalogEditScope(collection);
     await client.signInRedirect(session.sub, {
-      scope,
+      scope: catalogSignInScope,
       signal: AbortSignal.timeout(20000),
     });
   } catch {
