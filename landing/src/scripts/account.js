@@ -44,7 +44,7 @@ async function initialize() {
     const restored = await getSession();
     showSession(
       restored,
-      restored ? 'Signed in.' : 'Sign in with AT Protocol.'
+      restored ? 'Signed in.' : 'Login with your Atmosphere account'
     );
   } catch {
     showSession(null, 'Sign-in could not be completed. Please try again.');
