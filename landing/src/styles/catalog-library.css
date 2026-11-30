@@ -230,7 +230,8 @@ label {
   flex-wrap: wrap;
   gap: 8px;
 }
-.detail textarea {
+.detail textarea,
+.app-listing textarea {
   font: inherit;
   color: inherit;
   background: var(--paper);
@@ -239,10 +240,12 @@ label {
   padding: 8px 12px;
   resize: vertical;
 }
-.detail label[hidden] {
+.detail label[hidden],
+.app-listing [hidden] {
   display: none;
 }
-.detail textarea {
+.detail textarea,
+.app-listing textarea {
   width: 100%;
 }
 .detail code {
@@ -383,6 +386,7 @@ label {
 }
 .app-tabs {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.5rem;
   margin-block: 1.25rem;
   border-bottom: 1px solid var(--edge);
@@ -419,9 +423,8 @@ label {
 .app-panel dd {
   margin-inline-start: 0;
 }
-.app-install textarea {
-  display: block;
-  width: 100%;
+.app-docs > .app-tabs {
+  margin-block-start: 0;
 }
 @media (max-width: 760px) {
   .app-hero,
