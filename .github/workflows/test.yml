@@ -61,5 +61,8 @@ jobs:
       - name: Install landing dependencies
         run: npm ci --prefix landing
 
+      - name: Test landing
+        run: npm run test --prefix landing
+
       - name: Build landing
         run: npm run build --prefix landing
