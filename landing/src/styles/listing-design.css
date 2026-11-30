@@ -1,7 +1,6 @@
 .account-layout,
 .profile-layout,
-.skill-hero,
-.skill-panels {
+.skill-hero {
   display: grid;
   gap: clamp(1rem, 3vw, 2.5rem);
   align-items: start;
@@ -9,13 +8,11 @@
 .account-layout {
   grid-template-columns: minmax(14rem, 1fr) minmax(0, 3.2fr);
 }
-.profile-layout,
-.skill-panels {
+.profile-layout {
   grid-template-columns: minmax(0, 3fr) minmax(14rem, 1fr);
 }
 .skill-hero {
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.75fr);
-  align-items: center;
 }
 .account-layout[hidden],
 .profile-layout[hidden],
@@ -31,7 +28,6 @@
 }
 .account-edit,
 .profile-side .detail + .detail,
-.skill-panels,
 .public-profile {
   margin-top: 1.25rem;
 }
@@ -153,8 +149,7 @@
 @media (max-width: 760px) {
   .account-layout,
   .profile-layout,
-  .skill-hero,
-  .skill-panels {
+  .skill-hero {
     grid-template-columns: minmax(0, 1fr);
   }
 }
@@ -175,4 +170,8 @@
 }
 .account-edit textarea {
   min-height: 6rem;
+}
+
+.skill-intro > .app-panel {
+  margin-block-start: 1.25rem;
 }
