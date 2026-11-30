@@ -10,7 +10,8 @@ const uri = `at://did:plc:z3gqvrsh4rlww5h4yht7sxhf/social.crate.catalog.skill/${
 
 <div data-docs-skill={uri}>
   <p class="muted">
-    {title} <span data-skill-unavailable hidden>· Listing unavailable</span>
+    <a href={`/library/#listing/${encodeURIComponent(uri)}`}>{title}</a>
+    <span data-skill-unavailable hidden> · Check current availability in the Library</span>
   </p>
 </div>
 
