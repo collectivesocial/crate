@@ -63,3 +63,30 @@ The exporter indexes the verified publisher repository on
 The install prompt appears when the publisher's signed recommendation resolves
 to a release in that same repository and the release points back to the listing.
 Private app data and access grants stay in the app's Space.
+
+## Planner connection docs refresh
+
+Crate owns the Planner connection guide in `src/pages/docs/apps.md`. After the
+public `brittanyellich/crate-planner` cutover, confirm that
+`deploy-planner.yml` runs on a push to main and that its `deploy` job includes
+the final public smoke checks. Then set the **Crate repository** variable
+`PLANNER_DOCS_REFRESH_ENABLED` to `true`. The current hourly Pages workflow
+will read the public Actions API, require Planner's healthy `/healthz`
+response to report the same SHA in `X-Planner-Revision`, and verify the exact
+OAuth resource before stamping the guide. A missing or mismatched header
+stops the refresh, so wait for the public cutover to serve the header before
+enabling this check. Crate's Pages deployment credentials and source stay in
+the Crate repository.
+
+Pages still deploys a complete artifact. The refresh step changes only the
+Planner connection section. The post-deploy step checks the public page for
+the expected SHA, scope and endpoint. If a refresh fails, rerun **Deploy
+Landing to GitHub Pages** on Crate main or let the hourly run retry. If live
+OAuth metadata changed, review and update the guide and its expected metadata
+before retrying. There is no need to rerun the Planner deployment.
+
+Local rehearsal from the Crate root:
+
+```sh
+node --test landing/scripts/refresh-planner-docs.test.mjs
+```

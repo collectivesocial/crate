@@ -12,8 +12,6 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: pages-landing
@@ -21,6 +19,8 @@ concurrency:
 
 jobs:
   build:
+    outputs:
+      planner_docs_sha: ${{ steps.planner-docs.outputs.sha }}
     env:
       PLANNER_CATALOG_LISTING: ${{ vars.PLANNER_CATALOG_LISTING }}
       PUBLIC_CATALOG_API_ORIGIN: ${{ vars.PUBLIC_CATALOG_API_ORIGIN }}
@@ -42,6 +42,11 @@ jobs:
           node landing/scripts/export-catalog-snapshot.mjs > "$RUNNER_TEMP/catalog-snapshot.json"
           cp "$RUNNER_TEMP/catalog-snapshot.json" landing/public/catalog-snapshot.json
 
+      - name: Refresh Planner connection docs
+        id: planner-docs
+        if: vars.PLANNER_DOCS_REFRESH_ENABLED == 'true'
+        run: node landing/scripts/refresh-planner-docs.mjs
+
       - name: Build
         run: npm run build --prefix landing
 
@@ -50,6 +55,9 @@ jobs:
           path: landing/dist
 
   deploy:
+    permissions:
+      pages: write
+      id-token: write
     needs: build
     runs-on: ubuntu-latest
     environment:
@@ -58,3 +66,17 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+
+  verify-planner-docs:
+    if: vars.PLANNER_DOCS_REFRESH_ENABLED == 'true'
+    needs: [build, deploy]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Verify deployed Planner connection docs
+        env:
+          PLANNER_DOCS_SHA: ${{ needs.build.outputs.planner_docs_sha }}
+        run: node landing/scripts/refresh-planner-docs.mjs verify "$PLANNER_DOCS_SHA"
