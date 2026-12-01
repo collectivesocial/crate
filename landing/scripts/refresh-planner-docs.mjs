@@ -13,19 +13,38 @@ const docs = new URL('../src/pages/docs/apps.md', import.meta.url);
 const heading = '## Connect to Planner\n';
 const validSha = (sha) => typeof sha === 'string' && /^[a-f0-9]{40}$/.test(sha);
 
-async function request(fetcher, url, status = 200) {
+async function request(fetcher, url, status = 200, headers) {
   const response = await fetcher(url, {
     redirect: 'error',
     cache: 'no-store',
+    headers,
     signal: AbortSignal.timeout(15_000),
   });
-  if (response.status !== status)
-    throw new Error(`Unexpected HTTP ${response.status} from ${url}`);
+  if (response.status !== status) {
+    const limit = response.headers.get('x-ratelimit-remaining');
+    const hint = limit === '0' ? ' (GitHub rate limit exhausted)' : '';
+    throw new Error(`Unexpected HTTP ${response.status} from ${url}${hint}`);
+  }
   return response;
 }
 
-export async function deployedPlanner(fetcher) {
-  const { workflow_runs } = await (await request(fetcher, runs)).json();
+export async function deployedPlanner(fetcher, githubToken) {
+  // Both callers of this helper construct fixed GitHub API URLs below.
+  const githubRequest = async (url) => {
+    if (githubToken) {
+      try {
+        return await request(fetcher, url, 200, {
+          Authorization: `Bearer ${githubToken}`,
+        });
+      } catch (error) {
+        if (!/^Unexpected HTTP (401|403|404) /.test(error.message)) throw error;
+        // Public Actions metadata can be readable even when an installation
+        // token is restricted to its own repository.
+      }
+    }
+    return request(fetcher, url);
+  };
+  const { workflow_runs } = await (await githubRequest(runs)).json();
   const run = workflow_runs?.[0];
   if (
     !run ||
@@ -40,7 +59,7 @@ export async function deployedPlanner(fetcher) {
     throw new Error('Expected a successful Planner main push deployment');
   }
   const jobsUrl = `${api}/actions/runs/${run.id}/attempts/${run.run_attempt}/jobs?per_page=100`;
-  const { jobs } = await (await request(fetcher, jobsUrl)).json();
+  const { jobs } = await (await githubRequest(jobsUrl)).json();
   if (
     !jobs?.some((job) => job.name === 'deploy' && job.conclusion === 'success')
   ) {
@@ -113,7 +132,10 @@ async function main() {
       }
     }
   }
-  const sha = await deployedPlanner(fetch);
+  const sha = await deployedPlanner(
+    fetch,
+    process.env.PLANNER_ACTIONS_READ_TOKEN
+  );
   await writeFile(docs, markPlannerSection(await readFile(docs, 'utf8'), sha));
   await appendFile(process.env.GITHUB_OUTPUT, `sha=${sha}\n`);
 }

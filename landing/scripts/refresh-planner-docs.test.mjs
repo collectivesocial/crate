@@ -98,3 +98,27 @@ test('health must report the exact deployment SHA before a refresh can succeed',
   );
   assert.equal(await deployedPlanner(fixture()), sha);
 });
+
+test('the job token is sent only to GitHub, and permission denial falls back to public reads', async () => {
+  const anonymous = fixture();
+  let authenticatedCalls = 0;
+  assert.equal(
+    await deployedPlanner(async (url, options) => {
+      if (url.startsWith('https://api.github.com/')) {
+        assert.equal(options.redirect, 'error');
+        if (options.headers?.Authorization) {
+          assert.equal(options.headers.Authorization, 'Bearer synthetic');
+          authenticatedCalls++;
+          if (authenticatedCalls === 1)
+            return new Response(null, { status: 403 });
+          return anonymous(url);
+        }
+      } else {
+        assert.equal(options.headers, undefined);
+      }
+      return anonymous(url);
+    }, 'synthetic'),
+    sha
+  );
+  assert.equal(authenticatedCalls, 2);
+});
