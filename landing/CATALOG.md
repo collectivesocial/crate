@@ -71,11 +71,12 @@ public `brittanyellich/crate-planner` cutover, confirm that
 `deploy-planner.yml` runs on a push to main and that its `deploy` job includes
 the final public smoke checks. Then set the **Crate repository** variable
 `PLANNER_DOCS_REFRESH_ENABLED` to `true`. The current hourly Pages workflow
-will read the public Actions API, verify Planner health and the exact OAuth
-resource, then stamp the guide with the successful deploy's head SHA. The SHA
-is workflow evidence. Planner's health response carries no running-revision
-identifier. No Planner credentials, Crate deployment credentials, or Crate
-source are needed in the public Planner repo.
+will read the public Actions API, require Planner's healthy `/healthz`
+response to report the same SHA in `X-Planner-Revision`, and verify the exact
+OAuth resource before stamping the guide. A missing or mismatched header
+stops the refresh, so wait for the public cutover to serve the header before
+enabling this check. Crate's Pages deployment credentials and source stay in
+the Crate repository.
 
 Pages still deploys a complete artifact. The refresh step changes only the
 Planner connection section. The post-deploy step checks the public page for

@@ -18,6 +18,7 @@ function fixture({
   branch = 'main',
   job = 'success',
   health = 204,
+  revision = sha,
   scope = 'planner:rhythms',
 } = {}) {
   const responses = [
@@ -35,7 +36,10 @@ function fixture({
       ],
     }),
     Response.json({ jobs: [{ name: 'deploy', conclusion: job }] }),
-    new Response(null, { status: health }),
+    new Response(null, {
+      status: health,
+      headers: revision === null ? {} : { 'X-Planner-Revision': revision },
+    }),
     Response.json({
       resource: origin + '/mcp',
       authorization_servers: [origin],
@@ -81,4 +85,16 @@ test('verification rejects stale Pages output and succeeds on retry without Plan
     /not yet match/
   );
   verifyPublished(markPlannerSection(markdown, sha), sha);
+});
+
+test('health must report the exact deployment SHA before a refresh can succeed', async () => {
+  await assert.rejects(
+    deployedPlanner(fixture({ revision: null })),
+    /health revision/
+  );
+  await assert.rejects(
+    deployedPlanner(fixture({ revision: 'b'.repeat(40) })),
+    /health revision/
+  );
+  assert.equal(await deployedPlanner(fixture()), sha);
 });

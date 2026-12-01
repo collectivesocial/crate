@@ -16,6 +16,7 @@ const validSha = (sha) => typeof sha === 'string' && /^[a-f0-9]{40}$/.test(sha);
 async function request(fetcher, url, status = 200) {
   const response = await fetcher(url, {
     redirect: 'error',
+    cache: 'no-store',
     signal: AbortSignal.timeout(15_000),
   });
   if (response.status !== status)
@@ -47,7 +48,12 @@ export async function deployedPlanner(fetcher) {
       'Expected the Planner deploy job to succeed in this run attempt'
     );
   }
-  await request(fetcher, planner + '/healthz', 204);
+  const health = await request(fetcher, planner + '/healthz', 204);
+  if (health.headers.get('X-Planner-Revision') !== run.head_sha) {
+    throw new Error(
+      'Planner health revision does not match the successful deployment SHA'
+    );
+  }
   const metadata = await (
     await request(
       fetcher,
