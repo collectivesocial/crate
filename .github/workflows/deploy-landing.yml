@@ -19,6 +19,9 @@ concurrency:
 
 jobs:
   build:
+    permissions:
+      contents: read
+      actions: read
     outputs:
       planner_docs_sha: ${{ steps.planner-docs.outputs.sha }}
     env:
@@ -45,6 +48,8 @@ jobs:
       - name: Refresh Planner connection docs
         id: planner-docs
         if: vars.PLANNER_DOCS_REFRESH_ENABLED == 'true'
+        env:
+          PLANNER_ACTIONS_READ_TOKEN: ${{ github.token }}
         run: node landing/scripts/refresh-planner-docs.mjs
 
       - name: Build
